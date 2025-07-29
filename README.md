@@ -8,17 +8,19 @@ This project is developed as part of a Software Engineering Lab course by a team
 
 ---
 
-## Features
+## Features to be implemented
 
 - User authentication (Google or email/password)
 - Daily / Weekly / Monthly quest management
 - Habit tracking (gain or lose habits)
+- Option to add punishments for missing tasks/not following habits
 - XP system and leveling
+- Leaderboard and friendly challenges
 - Streak tracking with visual feedback
-- Progress analytics (optional charts)
-- Notifications / reminders for habits and tasks
-- Light and Dark mode
+- Progress analytics (adv charts)
 - Optional offline-first support
+- Notifications / reminders for habits and tasks
+- Light and Dark mode -> Solo leveling and other themes (If possible)
 
 ---
 
@@ -61,9 +63,9 @@ All tools and services used are free and open-source for student projects.
 
 | Member         | Responsibilities                                         |
 |----------------|----------------------------------------------------------|
-| Member 1       | Team lead, backend integration, quest system             |
-| Member 2       | UI/UX design, habit tracker, streak logic                |
-| Member 3       | XP system, stats, notifications, testing                 |
+| Gitaansh       | habit tracker, backend integration, quest system             |
+| Phiroz       | UI/UX design, Themes, streak logic, Rewards                |
+| Dhruv       | XP system, stats, notifications, Privacy & Security                 |
 | All Members    | Weekly commits, project planning, testing, documentation |
 
 ---
@@ -96,8 +98,6 @@ level-up/
 
 ```
 
-A Kotlin structure will follow standard Android MVVM or MVC architecture if chosen.
-
 ---
 
 ## Getting Started
@@ -105,8 +105,8 @@ A Kotlin structure will follow standard Android MVVM or MVC architecture if chos
 ### Prerequisites
 
 - **Flutter Setup**
-  - Flutter SDK
-  - Android Studio or VS Code (with Flutter plugin)
+  - Flutter SDK [https://docs.flutter.dev/get-started/install/windows/mobile]
+  - Android Studio or VS Code (with Flutter plugin) (Use the VSc extension)
   - Firebase project with Firestore and Auth enabled
 
 - **Kotlin Setup**
@@ -131,20 +131,6 @@ For Firebase:
 
 ---
 
-## Contribution Guidelines
-
-1. Fork the repository
-2. Create a feature branch
-   `git checkout -b feature/<your-feature>`
-3. Commit changes
-   `git commit -m "Add: feature description"`
-4. Push to GitHub
-   `git push origin feature/<your-feature>`
-5. Open a Pull Request and assign teammates for review
-6. Only merge after review and successful testing
-
----
-
 ## Future Scope
 
 * Social features (leaderboards, friend challenges)
@@ -162,20 +148,18 @@ This project is for educational purposes only and not licensed for commercial di
 ---
 
 ## Authors
-
+* Dhruv
 * Gitaansh H Bhuradia ([LinkedIn](https://linkedin.com/in/gitaansh-h-bhuradia), [GitHub](https://github.com/Gitaanshhh))
-* \[Member 2 Name]
-* \[Member 3 Name]
+* Phiroz
 
 ---
 
 ## Acknowledgements
 
+* [Flutter Tutorial](https://www.youtube.com/playlist?list=PL4cUxeGkcC9jLYyp2Aoh6hcWuxFDX6PBJ)
 * [Flutter Docs](https://docs.flutter.dev/)
 * [Firebase for Flutter](https://firebase.flutter.dev/)
 * [Material Design](https://m3.material.io/)
 * Inspired by the *Solo Leveling* manhwa
-
-```
 
 ---
