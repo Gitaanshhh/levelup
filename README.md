@@ -4,23 +4,31 @@
 
 **Level Up** is a mobile productivity and habit tracking application inspired by the *Solo Leveling* universe. It helps users stay accountable by managing **daily, weekly, and monthly goals**, while tracking both **positive habits to build** and **negative habits to break**. Gamified elements like XP, streaks, and leveling create a motivating environment for self-growth.
 
-This project is developed as part of a Software Engineering Lab course by a team of three students with a computer science background and prior experience in web development, Python, and databases. It is designed to be built using either **Flutter** or **Kotlin (Android Native)**, depending on team preference and learning outcomes.
+This project is developed as part of a Software Engineering Lab course by a team of three students with a computer science background and prior experience in web development, Python, and databases. It is designed to be built using **Flutter**.
 
 ---
 
 ## Features to be implemented
 
-- User authentication (Google or email/password)
-- Daily / Weekly / Monthly quest management
+- Daily / Weekly / Monthly tasks and goals along with quest (long/short term plan) management
 - Habit tracking (gain or lose habits)
 - Option to add punishments for missing tasks/not following habits
 - XP system and leveling
 - Leaderboard and friendly challenges
 - Streak tracking with visual feedback
-- Progress analytics (adv charts)
+- Progress analytics (adv charts) (charts_flutter, fl_chart, or syncfusion_flutter_charts)
 - Optional offline-first support
-- Notifications / reminders for habits and tasks
+- Notifications / reminders for habits and tasks (flutter_local_notifications)
+
+## Optional Features
+
+- User authentication (Google or email/password)
 - Light and Dark mode -> Solo leveling and other themes (If possible)
+- Widgets (using glance and/or home_widget)
+- Insane Customizability -> Icons, Layout, Color, Font etc
+- Ai based plan building
+- Mood tracking with emoji sliders
+- AI journaling summary at end of day
 
 ---
 
@@ -109,11 +117,6 @@ level-up/
   - Android Studio or VS Code (with Flutter plugin) (Use the VSc extension)
   - Firebase project with Firestore and Auth enabled
 
-- **Kotlin Setup**
-  - Android Studio
-  - Firebase dependencies or FastAPI backend
-  - Room / SQLite setup (for local DB)
-
 ### Setup Instructions (Flutter)
 
 ```bash
@@ -138,6 +141,8 @@ For Firebase:
 * AI-based habit suggestions
 * Cloud backup and sync across devices
 * Custom themes and UI personalization
+* Character customization + XP unlockables
+* Daily dungeon tasks (e.g., Pomodoro challenges)
 
 ---
 
@@ -156,8 +161,10 @@ This project is for educational purposes only and not licensed for commercial di
 
 ## Acknowledgements
 
-* [Flutter Tutorial](https://www.youtube.com/playlist?list=PL4cUxeGkcC9jLYyp2Aoh6hcWuxFDX6PBJ)
+* [Youtube Flutter Tutorial](https://www.youtube.com/playlist?list=PL4cUxeGkcC9jLYyp2Aoh6hcWuxFDX6PBJ)
 * [Flutter Docs](https://docs.flutter.dev/)
+* [Youtube Flutter Basics](https://youtu.be/1xipg02Wu8s?si=i9aoHTfERWemLev3)
+* [Youtube Flutter Notes App Tutorial](https://www.youtube.com/watch?v=NuSb0wq9K-I)
 * [Firebase for Flutter](https://firebase.flutter.dev/)
 * [Material Design](https://m3.material.io/)
 * Inspired by the *Solo Leveling* manhwa
