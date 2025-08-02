@@ -1,4 +1,7 @@
+# IntelliJ related
 .idea/
 
-levelup/.dart_tool
-levelup/.idea
+# Dart
+.dart_tool
+
+/build
