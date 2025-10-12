@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'pages/notes.dart';
 
 /*
+App Version
+
 Widgets
 Text -> style, textAlign, overflow, maxLines
 Button -> color, elevation, disabledColor, enabled
