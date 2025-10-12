@@ -1,7 +1,0 @@
-# IntelliJ related
-.idea/
-
-# Dart
-.dart_tool
-
-/build

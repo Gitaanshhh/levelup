@@ -1,172 +1,203 @@
-# Level Up – Habit & Quest Tracker App
+# Level Up – Web-based Habit & Quest Tracker App
 
 ## Overview
 
-**Level Up** is a mobile productivity and habit tracking application inspired by the *Solo Leveling* universe. It helps users stay accountable by managing **daily, weekly, and monthly goals**, while tracking both **positive habits to build** and **negative habits to break**. Gamified elements like XP, streaks, and leveling create a motivating environment for self-growth.
+**Level Up** is a web-based productivity and habit tracking application inspired by the *Solo Leveling* universe. It helps users manage **daily, weekly, and monthly goals** and track both **positive habits to build** and **negative habits to break**. Gamified systems like **XP, streaks, and leveling** motivate consistent self-improvement.
 
-This project is developed as part of a Software Engineering Lab course by a team of three students with a computer science background and prior experience in web development, Python, and databases. It is designed to be built using **Flutter**.
+This project is developed as part of a Software Engineering Lab by a team of three students with a background in web development, Python, and databases. It is built using **React or HTML CSS JS (frontend)** and **FastAPI (backend)** with **MongoDB** for persistent storage.
 
 ---
 
-## Features to be implemented
+## Features
 
-- Daily / Weekly / Monthly tasks and goals along with quest (long/short term plan) management
-- Habit tracking (gain or lose habits)
-- Option to add punishments for missing tasks/not following habits
-- XP system and leveling
-- Leaderboard and friendly challenges
-- Streak tracking with visual feedback
-- Progress analytics (adv charts) (charts_flutter, fl_chart, or syncfusion_flutter_charts)
-- Optional offline-first support
-- Notifications / reminders for habits and tasks (flutter_local_notifications)
-
-## Optional Features
-
-- User authentication (Google or email/password)
-- Light and Dark mode -> Solo leveling and other themes (If possible)
-- Widgets (using glance and/or home_widget)
-- Insane Customizability -> Icons, Layout, Color, Font etc
-- Ai based plan building
-- Mood tracking with emoji sliders
-- AI journaling summary at end of day
+- Create and manage **daily, weekly, and monthly tasks**
+- Add **quests** (short-term and long-term goals)
+- Track **positive and negative habits**
+- **XP and leveling system**
+- **Progress analytics** with charts
+- **User authentication** (JWT-based)
+- **Responsive UI** with light/dark themes
+- **REST API** with CRUD functionality
+- **MongoDB** database integration
 
 ---
 
 ## Tech Stack
 
-| Area                  | Option 1 (Primary)     | Option 2 (Alternate)        |
-|-----------------------|------------------------|-----------------------------|
-| Mobile Framework      | Flutter (Dart)         | Kotlin (Android Native)     |
-| Backend / Sync        | Firebase (Firestore)   | FastAPI + SQLite/Room       |
-| Auth                  | Firebase Auth          | Google Sign-In + Local DB   |
-| Local Storage         | Hive / shared_preferences | Room Database           |
-| Notifications         | Firebase Messaging     | AlarmManager / WorkManager  |
-| Version Control       | Git + GitHub           | Git + GitHub                |
-| Project Management    | GitHub Projects / Notion | GitHub Projects / Trello |
-
-All tools and services used are free and open-source for student projects.
+| Layer                | Technology Used                     |
+|----------------------|-------------------------------------|
+| **Frontend**         | React.js or HTML CSS JS      |
+| **Backend**          | FastAPI (Python)                    |
+| **Database**         | MongoDB (Atlas / Local)             |
+| **Auth**             | JWT-based authentication            |
+| **Charts**           | Recharts / Chart.js                 |
+| **Version Control**  | Git + GitHub                        |
+| **Deployment**       | Vercel/Github (Frontend) + Render / Railway / Local (Backend) |
+| **Project Management** | GitHub Projects
 
 ---
 
 ## Abstract
 
-> "Level Up" is a mobile application that gamifies productivity and personal growth. Users can define and track their goals as quests, maintain habits over time, and monitor their progress with visual feedback. A leveling system and XP rewards reinforce daily discipline and progress. Built with Flutter or Kotlin and supported by Firebase or local storage, the app is optimized for simplicity, offline capability, and engagement.
+> “Level Up” is a gamified web application that transforms productivity into an engaging experience. It allows users to track habits and quests, gain XP for progress, and level up through consistent effort. Built using React, FastAPI, and MongoDB, it focuses on a clean interface, fast performance, and engaging feedback mechanisms.
 
 ---
 
-## Project Timeline
+## Folder Structure
 
-| Week | Milestone |
-|------|-----------|
-| 1–2  | Learn Flutter/Kotlin, finalize tech stack, repo setup |
-| 3–4  | Implement login, navigation, screen skeletons |
-| 5–6  | Build daily/weekly/monthly task and habit modules |
-| 7–8  | Add XP system, gamification, and notifications |
-| 9    | Testing, bug fixes, final adjustments |
-| 10   | Documentation, report writing, video demo preparation |
+```
+
+levelup/
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── Navbar.jsx
+│   │   │   ├── HabitCard.jsx
+│   │   │   └── QuestCard.jsx
+│   │   ├── pages/
+│   │   │   ├── Login.jsx
+│   │   │   ├── Dashboard.jsx
+│   │   │   ├── Habits.jsx
+│   │   │   ├── Quests.jsx
+│   │   │   └── Profile.jsx
+│   │   ├── services/
+│   │   │   └── api.js
+│   │   ├── context/
+│   │   │   └── AuthContext.jsx
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── package.json
+│   └── vite.config.js
+│
+└── backend/
+│   └── main.py
+│   ├── models/
+│   │   ├── user.py
+│   │   ├── habit.py
+│   │   └── quest.py
+│   ├── routes/
+│   │   ├── auth.py
+│   │   ├── habits.py
+│   │   └── quests.py
+│   ├── database.py
+│   ├── schemas.py
+│   ├── utils/
+│   │   ├── auth_utils.py
+│   │   └── xp_system.py
+├── requirements.txt
+└── .env
+````
+
+---
+
+## API Endpoints
+
+| Endpoint | Method | Description |
+|-----------|--------|-------------|
+| `/auth/register` | POST | Register a new user |
+| `/auth/login` | POST | Authenticate user and return JWT |
+| `/habits/` | GET / POST / PUT / DELETE | CRUD operations for habits |
+| `/quests/` | GET / POST / PUT / DELETE | CRUD operations for quests |
+| `/stats/` | GET | Retrieve XP, level, streak, and analytics |
+
+---
+
+## Setup Instructions
+
+### Backend (FastAPI)
+
+```bash
+git clone https://github.com/<your-org>/levelup.git
+cd levelup/backend
+python -m venv venv
+source venv/bin/activate   # or venv\Scripts\activate on Windows
+pip install -r requirements.txt
+uvicorn main:app --reload
+````
+
+**.env Example**
+
+```
+MONGO_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/levelup
+SECRET_KEY=your_jwt_secret
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=60
+```
+
+---
+
+### Frontend (React)
+
+```bash
+cd ../frontend
+npm install
+npm run dev
+```
+
+Ensure the API base URL in `api.js` matches the backend host (e.g., `http://127.0.0.1:8000`).
+
+---
+
+## Deployment
+
+* **Frontend:** Deploy to **Vercel** or **github**
+* **Backend:** Deploy FastAPI app to **Render**, **Railway**, **Deta Space** or run lovally
+* **Database:** Use **MongoDB Atlas** for cloud-hosted data
+
+---
+
+## Project Timeline (2 Weeks)
+
+| Week       | Milestone                                                                        |
+| ---------- | -------------------------------------------------------------------------------- |
+| **Week 1** | Project setup, backend API routes, MongoDB connection, frontend skeleton         |
+| **Week 2** | Implement XP logic, authentication, charts, integration, testing, and deployment |
 
 ---
 
 ## Team Roles
 
-| Member         | Responsibilities                                         |
-|----------------|----------------------------------------------------------|
-| Gitaansh       | habit tracker, backend integration, quest system             |
-| Phiroz       | UI/UX design, Themes, streak logic, Rewards                |
-| Dhruv       | XP system, stats, notifications, Privacy & Security                 |
-| All Members    | Weekly commits, project planning, testing, documentation |
-
----
-
-## Folder Structure (Flutter Example)
-
-```
-
-level-up/
-├── lib/
-│   ├── main.dart
-│   ├── screens/
-│   │   ├── login.dart
-│   │   ├── dashboard.dart
-│   │   ├── quests.dart
-│   │   └── habits.dart
-│   ├── models/
-│   │   ├── habit.dart
-│   │   └── task.dart
-│   ├── services/
-│   │   ├── auth\_service.dart
-│   │   ├── db\_service.dart
-│   │   └── notification\_service.dart
-│   └── utils/
-│       ├── constants.dart
-│       └── helpers.dart
-├── pubspec.yaml
-├── README.md
-└── .gitignore
-
-```
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- **Flutter Setup**
-  - Flutter SDK [https://docs.flutter.dev/get-started/install/windows/mobile]
-  - Android Studio or VS Code (with Flutter plugin) (Use the VSc extension)
-  - Firebase project with Firestore and Auth enabled
-
-### Setup Instructions (Flutter)
-
-```bash
-git clone https://github.com/<your-org>/level-up.git
-cd level-up
-flutter pub get
-flutter run
-````
-
-For Firebase:
-
-1. Create a Firebase project.
-2. Download the `google-services.json` file.
-3. Place it in `android/app/`.
+| Member          | Responsibilities                                            |
+| --------------- | ----------------------------------------------------------- |
+| **Gitaansh**    | Backend (FastAPI, MongoDB), Habit & Quest APIs, Integration |
+| **Phiroz**      | Frontend (React or HTML CSS JS), UI/UX Design, Streak System     |
+| **Dhruv**       | XP System, Analytics, Authentication & Security             |
+| **All Members** | Testing, Documentation, Deployment                          |
 
 ---
 
 ## Future Scope
 
-* Social features (leaderboards, friend challenges)
-* Achievement system and unlockables
-* AI-based habit suggestions
-* Cloud backup and sync across devices
-* Custom themes and UI personalization
-* Character customization + XP unlockables
-* Daily dungeon tasks (e.g., Pomodoro challenges)
+* Social leaderboard and friend challenges
+* AI-generated habit and goal recommendations
+* Notifications and reminders
+* Advanced analytics and performance dashboard
+* Customizable UI themes and avatars
+* Offline mode using IndexedDB
 
 ---
 
 ## License
 
-This project is for educational purposes only and not licensed for commercial distribution.
+This project is for **educational purposes only** and not licensed for commercial use.
 
 ---
 
 ## Authors
-* Dhruv
-* Gitaansh H Bhuradia ([LinkedIn](https://linkedin.com/in/gitaansh-h-bhuradia), [GitHub](https://github.com/Gitaanshhh))
-* Phiroz
+
+* **Gitaansh H Bhuradia** ([LinkedIn](https://linkedin.com/in/gitaansh-h-bhuradia), [GitHub](https://github.com/Gitaanshhh))
+* **Phiroz**
+* **Dhruv**
 
 ---
 
 ## Acknowledgements
 
-* [Youtube Flutter Tutorial](https://www.youtube.com/playlist?list=PL4cUxeGkcC9jLYyp2Aoh6hcWuxFDX6PBJ)
-* [Flutter Docs](https://docs.flutter.dev/)
-* [Youtube Flutter Basics](https://youtu.be/1xipg02Wu8s?si=i9aoHTfERWemLev3)
-* [Youtube Flutter Notes App Tutorial](https://www.youtube.com/watch?v=NuSb0wq9K-I)
-* [Firebase for Flutter](https://firebase.flutter.dev/)
-* [Material Design](https://m3.material.io/)
-* Inspired by the *Solo Leveling* manhwa
-
----
+* [React Documentation](https://react.dev/)
+* [FastAPI Documentation](https://fastapi.tiangolo.com/)
+* [MongoDB Documentation](https://www.mongodb.com/docs/)
+* [Tailwind CSS](https://tailwindcss.com/)
+* [Render FastAPI Deployment Guide](https://render.com/docs/deploy-fastapi)
+* Inspired by *Solo Leveling*
