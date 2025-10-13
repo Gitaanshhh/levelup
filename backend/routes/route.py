@@ -1,0 +1,29 @@
+from fastapi import APIRouter
+
+from models.task import Task
+from config.database import collection_name
+from schema.schemas import list_serial
+from bson import ObjectId
+
+router = APIRouter()
+
+# GET Request 
+@router.get('/')
+async def get_tasks():
+    tasks = list_serial(collection_name.find()) # finds everything in this collection 
+    return tasks
+
+# POST Request 
+@router.post('/')
+async def post_task(task : Task):
+    collection_name.insert_one(dict(task))
+
+# PUT Request 
+@router.put('/{id}')
+async def put_task(id : str, task : Task):
+    collection_name.find_one_and_update({"_id":ObjectId(id)}, {"$set":dict(task)})
+
+# DELETE Request 
+@router.delete('/{id}')
+async def delete_task(id : str):
+    collection_name.find_one_and_delete({"_id":ObjectId(id)})
