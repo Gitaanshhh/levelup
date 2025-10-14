@@ -1,0 +1,33 @@
+Tasks :
+- Name
+- Description 
+- Status
+- Points (maybe)
+- Deadline (Optional)
+- Expected Time (Optional)
+
+Goals : 
+- Type (Daily/Weekly/Monthly/Yearly)
+- Period (for how many days/months or till forever/whenever)
+- Name
+- Description 
+- Status
+- Points (maybe)
+
+User :
+- Name
+- Mail
+- Password
+- Username
+- Level + Points
+- XP (buy random shit)
+
+Inventory :
+- Badges
+(anything else we let users buy/customized with xp)
+
+
+TOOD : 
+1. decide if points and xp can be chosen by user (doesnt make sense), 
+if not then how many tasks -> points/XP
+all daily tasks/goals -> rewards - points/XP/Badges
