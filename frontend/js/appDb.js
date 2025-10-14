@@ -14,39 +14,38 @@ class NotesManager {
     this.renderTasks();
   }
 
+  async api(endpoint, method = 'GET', body = null) {
+    const options = { method, headers: { 'Content-Type': 'application/json' } };
+    if (body) options.body = JSON.stringify(body);
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, options);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return method === 'DELETE' ? null : await response.json();
+  }
+
   async loadTasks() {
     try {
-      const response = await fetch(`${API_BASE_URL}/`);
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-      const data = await response.json();
+      const data = await this.api('/');
       this.tasks = data.tasks || [];
     } catch (error) {
-      console.error('Error loading tasks:', error);
+      console.error('Load error:', error);
       this.tasks = [];
     }
   }
 
   async createTasks() {
     try {
-      const newTasks = { title: '', category: 'daily', items: [] };
-      const response = await fetch(`${API_BASE_URL}/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newTasks)
-      });
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+      await this.api('/', 'POST', { title: '', category: 'daily', items: [] });
       await this.loadTasks();
       this.renderTasks();
       if (this.tasks.length > 0) {
-        const lastTask = this.tasks[this.tasks.length - 1];
         setTimeout(() => {
-          const titleInput = document.querySelector(`[data-id="${lastTask.id}"] .note-title-input`);
-          if (titleInput) titleInput.focus();
+          const input = document.querySelector(`[data-id="${this.tasks[this.tasks.length - 1].id}"] .note-title-input`);
+          if (input) input.focus();
         }, 100);
       }
     } catch (error) {
-      console.error('Error creating tasks:', error);
-      alert('Failed to create note. Make sure the backend server is running at http://127.0.0.1:8000');
+      console.error('Create error:', error);
+      alert('Failed to create note. Make sure backend is running at ' + API_BASE_URL);
     }
   }
 
@@ -55,15 +54,10 @@ class NotesManager {
     if (tasks) {
       Object.assign(tasks, updates);
       try {
-        const response = await fetch(`${API_BASE_URL}/${id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(tasks)
-        });
-        if (!response.ok) throw new Error('Failed to update tasks');
+        await this.api(`/${id}`, 'PUT', tasks);
         if (updates.category) this.renderTasks();
       } catch (error) {
-        console.error('Error updating tasks:', error);
+        console.error('Update error:', error);
       }
     }
   }
@@ -71,26 +65,16 @@ class NotesManager {
   async addTask(tasksId) {
     const tasks = this.tasks.find(n => n.id === tasksId);
     if (tasks) {
-      tasks.items.push({
-        id: Date.now(),
-        text: '',
-        completed: false,
-        deadline: null
-      });
+      tasks.items.push({ id: Date.now(), text: '', completed: false, deadline: null });
       try {
-        const response = await fetch(`${API_BASE_URL}/${tasksId}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(tasks)
-        });
-        if (!response.ok) throw new Error('Failed to add task');
+        await this.api(`/${tasksId}`, 'PUT', tasks);
         this.renderTasks();
         setTimeout(() => {
-          const newInput = document.querySelector(`[data-id="${tasks.id}"] .task-item:last-child .task-input`);
-          if (newInput) newInput.focus();
+          const input = document.querySelector(`[data-id="${tasks.id}"] .task-item:last-child .task-input`);
+          if (input) input.focus();
         }, 100);
       } catch (error) {
-        console.error('Error adding task:', error);
+        console.error('Add task error:', error);
       }
     }
   }
@@ -104,14 +88,9 @@ class NotesManager {
         clearTimeout(this.updateTimeout);
         this.updateTimeout = setTimeout(async () => {
           try {
-            const response = await fetch(`${API_BASE_URL}/${tasksId}`, {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(tasks)
-            });
-            if (!response.ok) throw new Error('Failed to update task');
+            await this.api(`/${tasksId}`, 'PUT', tasks);
           } catch (error) {
-            console.error('Error updating task:', error);
+            console.error('Update task error:', error);
           }
         }, 500);
       }
@@ -123,27 +102,21 @@ class NotesManager {
     if (tasks) {
       tasks.items = tasks.items.filter(i => i.id !== itemId);
       try {
-        const response = await fetch(`${API_BASE_URL}/${tasksId}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(tasks)
-        });
-        if (!response.ok) throw new Error('Failed to delete task');
+        await this.api(`/${tasksId}`, 'PUT', tasks);
         this.renderTasks();
       } catch (error) {
-        console.error('Error deleting task:', error);
+        console.error('Delete task error:', error);
       }
     }
   }
 
   async deleteTasks(id) {
     try {
-      const response = await fetch(`${API_BASE_URL}/${id}`, { method: 'DELETE' });
-      if (!response.ok) throw new Error('Failed to delete tasks');
+      await this.api(`/${id}`, 'DELETE');
       await this.loadTasks();
       this.renderTasks();
     } catch (error) {
-      console.error('Error deleting tasks:', error);
+      console.error('Delete error:', error);
     }
   }
 

@@ -1,13 +1,23 @@
+"""
+Pydantic models for task data validation and structure definition.
+"""
 from pydantic import BaseModel
 from typing import Optional, List
-from datetime import datetime
+
 
 class Task(BaseModel):
-    text: str
-    completed: bool = False
-    deadline: Optional[str] = None
+	"""
+	Represents a single task item within a task collection.
+	"""
+	text: str
+	completed: bool = False
+	deadline: Optional[str] = None
+
 
 class Tasks(BaseModel):
-    title: str
-    category: str
-    items: List[Task] = []
+	"""
+	Represents a collection of related tasks with category and title.
+	"""
+	title: str
+	category: str
+	items: List[Task] = []

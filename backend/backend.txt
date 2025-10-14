@@ -31,3 +31,7 @@ TOOD :
 1. decide if points and xp can be chosen by user (doesnt make sense), 
 if not then how many tasks -> points/XP
 all daily tasks/goals -> rewards - points/XP/Badges
+
+
+
+.\py12_env\Scripts\Activate.ps1

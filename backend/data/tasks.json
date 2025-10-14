@@ -1,0 +1,36 @@
+[
+  {
+    "id": "68ee58159e0ab6367cb9baf7",
+    "title": "asd",
+    "category": "daily",
+    "items": [
+      {
+        "id": 1760450583208,
+        "text": "adhwu",
+        "completed": false,
+        "deadline": "09:59"
+      },
+      {
+        "id": 1760450589987,
+        "text": "",
+        "completed": false,
+        "deadline": null
+      }
+    ],
+    "_id": "68ee58159e0ab6367cb9baf7"
+  },
+  {
+    "id": "68ee581f9e0ab6367cb9baf8",
+    "title": "bc",
+    "category": "weekly",
+    "items": [
+      {
+        "id": 1760450595806,
+        "text": "as",
+        "completed": false,
+        "deadline": "2026-01-01"
+      }
+    ],
+    "_id": "68ee581f9e0ab6367cb9baf8"
+  }
+]

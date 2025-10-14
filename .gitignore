@@ -1,5 +1,10 @@
+#pycache
+
 /backend/__pycache__
 /backend/config/__pycache__
 /backend/models/__pycache__
 /backend/routes/__pycache__
 /backend/schema/__pycache__
+
+# env
+/py12_env
