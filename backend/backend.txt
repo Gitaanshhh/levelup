@@ -35,3 +35,4 @@ all daily tasks/goals -> rewards - points/XP/Badges
 
 
 .\py12_env\Scripts\Activate.ps1
+net start MongoDB
