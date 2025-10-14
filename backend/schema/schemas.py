@@ -1,9 +1,9 @@
 def individual_serial(task) -> dict:
     return {
         "id": str(task["_id"]),
-        "name" : str(task["name"]),
-        "description" : str(task["description"]),
-        "complete" : bool(task["complete"])
+        "title": str(task.get("title", "")),
+        "category": str(task.get("category", "daily")),
+        "items": task.get("items", [])
     }
 
 def list_serial(tasks) -> list:

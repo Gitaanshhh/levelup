@@ -1,33 +1,58 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from models.task import Task
+from models.tasks import Tasks
 from config.database import collection_name
 from schema.schemas import list_serial, individual_serial
 from bson import ObjectId
 
 router = APIRouter()
 
-# GET Request 
+# GET all tasks
 @router.get('/')
-async def get_tasks():
-    tasks = list_serial(collection_name.find()) # finds everything in this collection
+async def get_all_tasks():
+    tasks = list_serial(collection_name.find())
     return {"tasks": tasks}
 
-# POST Request 
+# GET single task by ID
+@router.get('/{id}')
+async def get_task(id: str):
+    try:
+        task = collection_name.find_one({"_id": ObjectId(id)})
+        if task:
+            return individual_serial(task)
+        raise HTTPException(status_code=404, detail="Task not found")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+# POST create new tasks
 @router.post('/')
-async def post_task(task : Task):
-    result = collection_name.insert_one(dict(task))
-    return {"id": str(result.inserted_id), "message": "Task created"}
+async def create_tasks(tasks: Tasks):
+    result = collection_name.insert_one(dict(tasks))
+    return {"id": str(result.inserted_id), "message": "Tasks created"}
 
-# PUT Request 
+# PUT update tasks by ID
 @router.put('/{id}')
-async def put_task(id : str, task : Task):
-    collection_name.find_one_and_update({"_id":ObjectId(id)}, {"$set":dict(task)})
-    return {"message": "Task updated"}
+async def update_tasks(id: str, tasks: Tasks):
+    try:
+        result = collection_name.find_one_and_update(
+            {"_id": ObjectId(id)}, 
+            {"$set": dict(tasks)},
+            return_document=True
+        )
+        if result:
+            return {"id": id, "message": "Tasks updated"}
+        raise HTTPException(status_code=404, detail="Task not found")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
-# DELETE Request 
+# DELETE tasks by ID
 @router.delete('/{id}')
-async def delete_task(id : str):
-    collection_name.find_one_and_delete({"_id":ObjectId(id)})
-    return {"message": "Task deleted"}
+async def delete_tasks(id: str):
+    try:
+        result = collection_name.find_one_and_delete({"_id": ObjectId(id)})
+        if result:
+            return {"message": "Tasks deleted"}
+        raise HTTPException(status_code=404, detail="Task not found")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))

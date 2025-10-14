@@ -1,11 +1,10 @@
 from pymongo.mongo_client import MongoClient
+from pymongo.server_api import ServerApi
 
-uri = "mongodb+srv://admin:admin@cluster0.ipd5976.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
+uri = "mongodb+srv://admin:admin@cluster0.ipd5976.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0&tls=true&tlsAllowInvalidCertificates=true"
 
-client = MongoClient(uri)
+client = MongoClient(uri, server_api=ServerApi('1'))
 
-# selects (or creates, if it doesn’t exist) a database called tasks_db
 db = client.tasks_db
 
-# This selects (or creates) a collection named tasks_collection inside the tasks_db database.
 collection_name = db["tasks_collection"]
