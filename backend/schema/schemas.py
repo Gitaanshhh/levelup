@@ -8,9 +8,9 @@ def individual_serial(task) -> dict:
 	"""
 	return {
 		"id": str(task["_id"]),
-		"title": str(task.get("title", "")),
-		"category": str(task.get("category", "daily")),
-		"items": task.get("items", [])
+		"Title": str(task.get("Title", "")),
+		"Category": str(task.get("Category", "daily")),
+		"Items": task.get("Items", [])
 	}
 
 
