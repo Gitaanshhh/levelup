@@ -2,3 +2,5 @@ pymongo[srv]>=4.6.0
 uvicorn
 fastapi
 certifi
+apscheduler
+pytz

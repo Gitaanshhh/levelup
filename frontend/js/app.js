@@ -24,9 +24,9 @@ class NotesManager {
   createTasks() {
     const newTasks = {
       id: Date.now(),
-      title: '',
-      category: 'daily',
-      items: []
+      Title: '',
+      Category: 'daily',
+      Items: []
     };
     this.tasks.push(newTasks);
     this.saveTasks();
@@ -42,18 +42,18 @@ class NotesManager {
     if (tasks) {
       Object.assign(tasks, updates);
       this.saveTasks();
-      if (updates.category) this.renderTasks();
+      if (updates.Category) this.renderTasks();
     }
   }
 
   addTask(tasksId) {
     const tasks = this.tasks.find(n => n.id === tasksId);
     if (tasks) {
-      tasks.items.push({
+      tasks.Items.push({
         id: Date.now(),
-        text: '',
-        completed: false,
-        deadline: null
+        Text: '',
+        Completed: false,
+        Deadline: null
       });
       this.saveTasks();
       this.renderTasks();
@@ -67,7 +67,7 @@ class NotesManager {
   updateTask(tasksId, itemId, updates) {
     const tasks = this.tasks.find(n => n.id === tasksId);
     if (tasks) {
-      const item = tasks.items.find(i => i.id === itemId);
+      const item = tasks.Items.find(i => i.id === itemId);
       if (item) {
         Object.assign(item, updates);
         clearTimeout(this.updateTimeout);
@@ -79,7 +79,7 @@ class NotesManager {
   deleteTask(tasksId, itemId) {
     const tasks = this.tasks.find(n => n.id === tasksId);
     if (tasks) {
-      tasks.items = tasks.items.filter(i => i.id !== itemId);
+      tasks.Items = tasks.Items.filter(i => i.id !== itemId);
       this.saveTasks();
       this.renderTasks();
     }
@@ -107,11 +107,11 @@ class NotesManager {
     card.setAttribute('data-id', tasks.id);
     card.innerHTML = `
       <div class="note-header">
-        <input type="text" class="note-title-input" placeholder="Title..." value="${tasks.title || ''}"/>
+        <input type="text" class="note-title-input" placeholder="Title..." value="${tasks.Title || ''}"/>
         <select class="category-select">
-          <option value="daily" ${tasks.category === 'daily' ? 'selected' : ''}>Daily</option>
-          <option value="weekly" ${tasks.category === 'weekly' ? 'selected' : ''}>Weekly</option>
-          <option value="monthly" ${tasks.category === 'monthly' ? 'selected' : ''}>Monthly</option>
+          <option value="daily" ${tasks.Category === 'daily' ? 'selected' : ''}>Daily</option>
+          <option value="weekly" ${tasks.Category === 'weekly' ? 'selected' : ''}>Weekly</option>
+          <option value="monthly" ${tasks.Category === 'monthly' ? 'selected' : ''}>Monthly</option>
         </select>
       </div>
       <div class="note-items"></div>
@@ -125,12 +125,12 @@ class NotesManager {
     const categorySelect = card.querySelector('.category-select');
     const itemsContainer = card.querySelector('.note-items');
 
-    titleInput.addEventListener('input', e => this.updateTasks(tasks.id, { title: e.target.value }));
-    categorySelect.addEventListener('change', e => this.updateTasks(tasks.id, { category: e.target.value }));
+    titleInput.addEventListener('input', e => this.updateTasks(tasks.id, { Title: e.target.value }));
+    categorySelect.addEventListener('change', e => this.updateTasks(tasks.id, { Category: e.target.value }));
     card.querySelector('.add-task-btn').addEventListener('click', () => this.addTask(tasks.id));
     card.querySelector('.btn-delete').addEventListener('click', () => confirm('Delete this note?') && this.deleteTasks(tasks.id));
 
-    tasks.items.forEach(item => itemsContainer.appendChild(this.createTaskElement(tasks.id, tasks.category, item)));
+    tasks.Items.forEach(item => itemsContainer.appendChild(this.createTaskElement(tasks.id, tasks.Category, item)));
     return card;
   }
 
@@ -141,10 +141,10 @@ class NotesManager {
     const deadlinePlaceholder = category === 'daily' ? 'Time' : 'Date';
     
     taskDiv.innerHTML = `
-      <input type="checkbox" class="task-checkbox" ${item.completed ? 'checked' : ''}/>
+      <input type="checkbox" class="task-checkbox" ${item.Completed ? 'checked' : ''}/>
       <div class="task-content">
-        <textarea class="task-input ${item.completed ? 'completed' : ''}" placeholder="Task..." rows="1">${item.text || ''}</textarea>
-        <input type="${deadlineType}" class="task-deadline" placeholder="${deadlinePlaceholder}" value="${item.deadline || ''}"/>
+        <textarea class="task-input ${item.Completed ? 'completed' : ''}" placeholder="Task..." rows="1">${item.Text || ''}</textarea>
+        <input type="${deadlineType}" class="task-deadline" placeholder="${deadlinePlaceholder}" value="${item.Deadline || ''}"/>
       </div>
       <button class="task-delete" title="Delete task">×</button>
     `;
@@ -159,16 +159,16 @@ class NotesManager {
     };
 
     checkbox.addEventListener('change', e => {
-      this.updateTask(tasksId, item.id, { completed: e.target.checked });
+      this.updateTask(tasksId, item.id, { Completed: e.target.checked });
       textarea.classList.toggle('completed', e.target.checked);
     });
     textarea.addEventListener('input', e => {
       autoResize();
-      this.updateTask(tasksId, item.id, { text: e.target.value });
+      this.updateTask(tasksId, item.id, { Text: e.target.value });
     });
     textarea.addEventListener('focus', autoResize);
     autoResize();
-    deadlineInput.addEventListener('change', e => this.updateTask(tasksId, item.id, { deadline: e.target.value }));
+    deadlineInput.addEventListener('change', e => this.updateTask(tasksId, item.id, { Deadline: e.target.value }));
     taskDiv.querySelector('.task-delete').addEventListener('click', () => this.deleteTask(tasksId, item.id));
 
     return taskDiv;
