@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Level Up - Gamified habit and quest tracker">
+    <title>Home - Level Up</title>
+    <link rel="stylesheet" href="css/styles.css">
+  </head>
+  <body>
+    <div class="background-design">
+      <div class="bg-gradient"></div>
+      <div class="bg-shape"></div>
+    </div>
+    <div class="container">
+      <!-- Floating Navbar -->
+      <nav class="floating-navbar">
+        <div class="navbar-brand">
+          <span class="navbar-logo">⬆️</span>
+          <span class="navbar-title">Level Up</span>
+        </div>
+        <div class="navbar-links">
+          <button class="tab-btn active" data-tab="tasks">Tasks</button>
+          <button class="tab-btn" data-tab="goals">Goals</button>
+          <button class="tab-btn" data-tab="habits">Habits</button>
+          <a href="profile.html" class="tab-btn">Profile</a>
+          <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+            <span class="icon">🌙</span>
+          </button>
+        </div>
+      </nav>
+
+      <header class="header modern-header">
+        <h1 class="title">Welcome Back!</h1>
+        <p class="subtitle">Ready to level up today?</p>
+      </header>
+
+      <main class="main-content modern-main">
+        <!-- Tasks Section -->
+        <section class="notes-section tab-content active" id="tasks-section">
+          <div class="notes-header">
+            <h2 class="notes-title">Quick Tasks</h2>
+            <button class="btn btn-add" id="addTaskBtn">Add Task</button>
+          </div>
+          <div class="notes-grid" id="tasksGrid">
+            <!-- Tasks will be dynamically added here -->
+          </div>
+        </section>
+
+        <!-- Goals Section -->
+        <section class="notes-section tab-content" id="goals-section">
+          <div class="notes-header">
+            <h2 class="notes-title">Goals</h2>
+            <button class="btn btn-add" id="addGoalBtn">Add Goal</button>
+          </div>
+          <div class="notes-grid" id="goalsGrid">
+            <!-- Goals will be dynamically added here -->
+          </div>
+        </section>
+
+        <!-- Habits Section -->
+        <section class="notes-section tab-content" id="habits-section">
+          <div class="notes-header">
+            <h2 class="notes-title">Habits</h2>
+            <button class="btn btn-add" id="addHabitBtn">Add Habit</button>
+          </div>
+          <div class="notes-grid" id="habitsGrid">
+            <!-- Habits will be dynamically added here -->
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <p>&copy; 2025 Level Up. All rights reserved.</p>
+      </footer>
+    </div>
+
+    <script src="js/theme.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/appDb.js"></script>
+  </body>
+</html>

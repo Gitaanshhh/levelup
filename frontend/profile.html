@@ -16,7 +16,7 @@
         <span class="navbar-title">Level Up</span>
       </div>
       <div class="navbar-links">
-        <a href="index.html" class="tab-btn">Home</a>
+        <a href="home.html" class="tab-btn">Home</a>
         <a href="profile.html" class="tab-btn active">Profile</a>
         <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
           <span class="icon">🌙</span>
@@ -37,6 +37,9 @@
           <div class="stat-pill">Level 8</div>
           <div class="stat-pill">XP: 2,340</div>
           <div class="stat-pill">Streak: 12d</div>
+        </div>
+        <div class="profile-actions">
+          <button class="logout-btn" onclick="logout()">Logout</button>
         </div>
       </aside>
 
@@ -115,7 +118,20 @@
     </main>
   </div>
 
+  <!-- Logout Confirmation Modal -->
+  <div id="logoutModal" class="modal">
+    <div class="modal-content">
+      <h3>Confirm Logout</h3>
+      <p>Do you really want to log out?</p>
+      <div class="modal-actions">
+        <button class="modal-btn cancel-btn" onclick="closeLogoutModal()">Cancel</button>
+        <button class="modal-btn confirm-btn" onclick="confirmLogout()">Logout</button>
+      </div>
+    </div>
+  </div>
+
   <script src="js/theme.js"></script>
+  <script src="js/auth.js"></script>
   <script src="js/profile.js"></script>
 </body>
 </html>
