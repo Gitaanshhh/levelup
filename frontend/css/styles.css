@@ -88,13 +88,14 @@ main.modern-main {
 
 .modern-header {
   text-align: left;
-  padding: 2.5rem 2rem 1rem 2rem;
+  padding: 6rem 2rem 1.5rem 2rem;
+  margin-top: 8rem;
 }
 .modern-header .title {
   font-size: 2.5rem;
   font-weight: 800;
   color: var(--accent);
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.5rem;
 }
 .modern-header .subtitle {
   font-size: 1.1rem;
@@ -103,13 +104,14 @@ main.modern-main {
 
 .modern-hero {
   text-align: left;
-  margin-bottom: 2.5rem;
-  padding: 0 2rem;
+  margin-bottom: 3rem;
+  padding: 0.5rem 2rem 1rem;
 }
 .modern-hero .description {
   font-size: 1.2rem;
   color: var(--text);
-  margin-bottom: 0.5rem;
+  margin-bottom: 1rem;
+  line-height: 1.6;
 }
 .modern-hero .highlight {
   color: var(--highlight);
