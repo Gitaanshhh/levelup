@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile | Level Up</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/profile.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="profile-container">
+    <nav class="floating-navbar">
+      <div class="navbar-brand">
+        <span class="navbar-logo">⬆️</span>
+        <span class="navbar-title">Level Up</span>
+      </div>
+      <div class="navbar-links">
+        <a href="index.html" class="tab-btn">Home</a>
+        <a href="profile.html" class="tab-btn active">Profile</a>
+      </div>
+    </nav>
+
+    <main class="profile-main">
+      <aside class="profile-sidebar">
+        <div class="profile-header">
+          <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Profile Photo" class="profile-photo">
+          <div class="profile-info">
+            <h2 class="profile-username">John Doe</h2>
+            <p class="profile-bio">Habit tracker enthusiast. Leveling up every day!</p>
+          </div>
+        </div>
+        <div class="profile-stats">
+          <div class="stat-pill">Level 8</div>
+          <div class="stat-pill">XP: 2,340</div>
+          <div class="stat-pill">Streak: 12d</div>
+        </div>
+      </aside>
+
+      <div class="profile-content">
+        <div class="heatmap-card">
+          <h3>Contributions</h3>
+          <div id="profile-heatmap">
+            <div class="heatmap-grid"></div>
+          </div>
+        </div>
+
+        <div class="compact-grid">
+          <div class="compact-card">
+            <h4>Most Common Tasks</h4>
+            <div class="compact-stats">
+              <canvas id="tasksChart" width="300" height="120"></canvas>
+            </div>
+          </div>
+
+          <div class="compact-card">
+            <h4>Completion Rate</h4>
+            <div class="compact-stats">
+              <canvas id="completionChart" width="300" height="120"></canvas>
+            </div>
+          </div>
+
+          <div class="compact-card">
+            <h4>Quick Stats</h4>
+            <div class="compact-stats">
+              <div>
+                <div class="stat-big" id="longestStreak">21</div>
+                <div class="stat-small">Longest Streak</div>
+              </div>
+              <div>
+                <div class="stat-big" id="avgDailyTasks">5</div>
+                <div class="stat-small">Avg Daily</div>
+              </div>
+              <div>
+                <div class="stat-big" id="monthlyTasks">42</div>
+                <div class="stat-small">This Month</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Tasks Log -->
+        <div class="recent-tasks-log">
+          <div class="recent-tasks-header">
+            <h3 class="recent-tasks-title">Recent Activity Log</h3>
+          </div>
+          <div class="task-log-list">
+            <div class="task-log-item">
+              <div class="task-log-info">
+                <span class="task-log-name">Morning Workout</span>
+                <span class="task-log-date">Today at 7:30 AM</span>
+              </div>
+              <span class="task-log-status completed">Completed</span>
+            </div>
+            <div class="task-log-item">
+              <div class="task-log-info">
+                <span class="task-log-name">Project Planning</span>
+                <span class="task-log-date">Today at 10:15 AM</span>
+              </div>
+              <span class="task-log-status in-progress">In Progress</span>
+            </div>
+            <div class="task-log-item">
+              <div class="task-log-info">
+                <span class="task-log-name">Read Book</span>
+                <span class="task-log-date">Yesterday at 8:45 PM</span>
+              </div>
+              <span class="task-log-status completed">Completed</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/profile.js"></script>
+</body>
+</html>

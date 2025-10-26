@@ -8,25 +8,43 @@
     <link rel="stylesheet" href="css/styles.css">
   </head>
   <body>
+    <!-- Motivational Background -->
+    <div class="background-design">
+      <div class="bg-gradient"></div>
+      <div class="bg-shape"></div>
+    </div>
+    <!-- Motivational Background -->
+    <div class="background-design">
+      <div class="bg-gradient"></div>
+      <div class="bg-shape"></div>
+    </div>
     <div class="container">
-      <header class="header">
+      <!-- Floating Navbar -->
+      <nav class="floating-navbar">
+        <div class="navbar-brand">
+          <span class="navbar-logo">⬆️</span>
+          <span class="navbar-title">Level Up</span>
+        </div>
+        <div class="navbar-links">
+          <button class="tab-btn active" data-tab="tasks">Tasks</button>
+          <button class="tab-btn" data-tab="goals">Goals</button>
+          <button class="tab-btn" data-tab="habits">Habits</button>
+          <a href="profile.html" class="tab-btn">Profile</a>
+        </div>
+      </nav>
+
+      <header class="header modern-header">
         <h1 class="title">Level Up</h1>
         <p class="subtitle">Gamified Habit & Quest Tracker</p>
       </header>
 
-      <main class="main-content">
-        <section class="hero">
+      <main class="main-content modern-main">
+        <section class="hero modern-hero">
           <p class="description">
-            Transform your daily habits into an engaging experience. Track your progress, gain XP, and level up through consistent effort.
+            Transform your daily habits into an engaging experience.<br>
+            <span class="highlight">Track your progress, gain XP, and level up through consistent effort.</span>
           </p>
         </section>
-
-        <!-- Tab Navigation -->
-        <nav class="tabs">
-          <button class="tab-btn active" data-tab="tasks">Tasks</button>
-          <button class="tab-btn" data-tab="goals">Goals</button>
-          <button class="tab-btn" data-tab="habits">Habits</button>
-        </nav>
 
         <!-- Tasks Section -->
         <section class="notes-section tab-content active" id="tasks-section">
@@ -34,7 +52,6 @@
             <h2 class="notes-title">Quick Tasks</h2>
             <button class="btn btn-add" id="addTaskBtn">Add Task</button>
           </div>
-          
           <div class="notes-grid" id="tasksGrid">
             <!-- Tasks will be dynamically added here -->
           </div>
@@ -46,7 +63,6 @@
             <h2 class="notes-title">Goals</h2>
             <button class="btn btn-add" id="addGoalBtn">Add Goal</button>
           </div>
-          
           <div class="notes-grid" id="goalsGrid">
             <!-- Goals will be dynamically added here -->
           </div>
@@ -58,9 +74,18 @@
             <h2 class="notes-title">Habits</h2>
             <button class="btn btn-add" id="addHabitBtn">Add Habit</button>
           </div>
-          
           <div class="notes-grid" id="habitsGrid">
             <!-- Habits will be dynamically added here -->
+          </div>
+        </section>
+
+        <!-- Profile Section -->
+        <section class="profile-section tab-content" id="profile-section">
+          <div class="profile-header">
+            <h2 class="notes-title">Profile & Analytics</h2>
+          </div>
+          <div class="profile-analytics" id="profileAnalytics">
+            <!-- Analytics will be rendered here by JS -->
           </div>
         </section>
       </main>

@@ -1,3 +1,70 @@
+// --- Tab Navigation Logic ---
+document.addEventListener('DOMContentLoaded', function () {
+  const tabButtons = document.querySelectorAll('.tab-btn');
+  const tabContents = document.querySelectorAll('.tab-content');
+  tabButtons.forEach(btn => {
+    btn.addEventListener('click', function () {
+      tabButtons.forEach(b => b.classList.remove('active'));
+      tabContents.forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      const tabId = btn.getAttribute('data-tab');
+      document.getElementById(tabId + '-section').classList.add('active');
+      // If profile tab, render analytics
+      if (tabId === 'profile') renderProfileAnalytics();
+    });
+  });
+});
+
+// --- Profile Analytics Rendering ---
+function renderProfileAnalytics() {
+  const el = document.getElementById('profileAnalytics');
+  if (!el) return;
+  // Mock user analytics data
+  const userAnalytics = {
+    streak: 12,
+    totalActivities: 134,
+    topActivities: [
+      { name: 'Morning Run', count: 32 },
+      { name: 'Read Book', count: 28 },
+      { name: 'Meditation', count: 21 }
+    ],
+    activityHistory: [
+      { date: '2025-10-20', count: 5 },
+      { date: '2025-10-21', count: 6 },
+      { date: '2025-10-22', count: 7 },
+      { date: '2025-10-23', count: 4 },
+      { date: '2025-10-24', count: 8 },
+      { date: '2025-10-25', count: 9 }
+    ]
+  };
+
+  el.innerHTML = `
+    <div class="profile-cards">
+      <div class="profile-card">
+        <h3>Current Streak</h3>
+        <div class="profile-streak">🔥 ${userAnalytics.streak} days</div>
+      </div>
+      <div class="profile-card">
+        <h3>Total Activities</h3>
+        <div class="profile-total">${userAnalytics.totalActivities}</div>
+      </div>
+      <div class="profile-card">
+        <h3>Top Activities</h3>
+        <ul class="profile-top-list">
+          ${userAnalytics.topActivities.map(a => `<li>${a.name} <span class="profile-count">(${a.count})</span></li>`).join('')}
+        </ul>
+      </div>
+    </div>
+    <div class="profile-history">
+      <h3>Recent Activity</h3>
+      <div class="profile-history-bar">
+        ${userAnalytics.activityHistory.map(h => `<div class="profile-bar-item" title="${h.date}"><div class="profile-bar" style="height:${h.count * 10}px"></div><span>${h.count}</span></div>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// --- Existing NotesManager code ---
 class NotesManager {
   constructor() {
     this.storageKey = 'levelup_tasks';

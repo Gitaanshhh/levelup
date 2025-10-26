@@ -15,10 +15,24 @@ scheduler = None
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-	"""Manage application lifecycle - start/stop scheduler"""
+	"""Manage application lifecycle - start/stop scheduler.
+
+	We record scheduler instance on `app.state` so repeated imports/reloads in the
+	same process won't start multiple schedulers. Note: this does not prevent
+	multiple scheduler processes when running multiple uvicorn worker processes
+	(that's expected) — for that run a single scheduler process or use an
+	external job service.
+	"""
 	global scheduler
-	# Startup: Start the scheduler
+	# If a scheduler is already attached to app.state in this process, reuse it
+	if getattr(app.state, "scheduler_started", False):
+		yield
+		return
+
+	# Startup: Start the scheduler and mark it on app.state
 	scheduler = start_scheduler()
+	app.state.scheduler = scheduler
+	app.state.scheduler_started = True
 	yield
 	# Shutdown: Stop the scheduler
 	stop_scheduler(scheduler)
@@ -37,3 +51,12 @@ app.include_router(tasks_router, prefix="/tasks", tags=["tasks"])
 app.include_router(goals_router, prefix="/goals", tags=["goals"])
 app.include_router(habits_router, prefix="/habits", tags=["habits"])
 app.include_router(reset_router, prefix="/api", tags=["reset"])
+
+
+@app.get("/")
+async def root():
+	"""Simple root endpoint to verify the server is up and document available prefixes."""
+	return {
+		"ok": True,
+		"message": "API running. Available prefixes: /tasks, /goals, /habits, /api"
+	}
