@@ -80,6 +80,241 @@ body {
 
 .container { max-width: 1200px; margin: 0 auto; }
 
+/* Welcome Section Styles */
+.welcome-section {
+  background: var(--card);
+  border-radius: 16px;
+  /* slightly larger lateral padding so content doesn't hug the edges */
+  padding: 2.25rem 2.75rem; /* increase vertical + lateral padding for breathing room */
+  margin-bottom: 2rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.welcome-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem; /* ensure space between text and stats */
+  margin-bottom: 1.5rem; /* tighten vertical rhythm */
+  flex-wrap: wrap; /* allow wrapping on narrow screens */
+}
+
+.welcome-text .title {
+  font-size: 2.2rem;
+  font-weight: 800;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 0.5rem;
+}
+
+.welcome-text .subtitle {
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.daily-stats {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+/* Reduce welcome padding on very small screens but keep inner spacing */
+@media (max-width: 420px) {
+  .welcome-section {
+    padding: 0.9rem 1rem;
+  }
+  .daily-stats { gap: 0.6rem; }
+}
+
+.stat-card {
+  background: var(--bg);
+  padding: 0.9rem 1.2rem; /* slightly more compact while keeping legibility */
+  border-radius: 12px;
+  text-align: center;
+  min-width: 110px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Make the welcome-text not expand too wide and keep spacing consistent */
+.welcome-text {
+  min-width: 220px;
+  max-width: 62%;
+}
+
+@media (max-width: 720px) {
+  .welcome-text { max-width: 100%; text-align: center; }
+  .daily-stats { width: 100%; justify-content: center; }
+}
+
+.stat-value {
+  display: block;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Quick Add Styles */
+.quick-add-section {
+  position: relative;
+  margin-top: 1rem;
+}
+
+.quick-add-btn {
+  background: var(--accent-gradient);
+  color: white;
+  border: none;
+  padding: 0.8rem 1.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.2s ease;
+}
+
+.quick-add-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(20, 184, 166, 0.2);
+}
+
+.plus-icon {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.quick-add-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: var(--card);
+  border-radius: 12px;
+  padding: 0.5rem;
+  margin-top: 0.5rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  display: none;
+  z-index: 100;
+}
+
+.quick-add-menu.show {
+  display: block;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  width: 100%;
+  border: none;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.menu-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.menu-item .icon {
+  font-size: 1.2rem;
+}
+
+/* Daily Overview Styles */
+.daily-overview {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.section-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 1.5rem;
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.overview-column {
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+.column-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 1rem;
+}
+
+.column-title .icon {
+  font-size: 1.2rem;
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 200px;
+}
+
+/* Responsive Design */
+@media (max-width: 968px) {
+  .welcome-header {
+    flex-direction: column;
+    text-align: center;
+    gap: 1.5rem;
+  }
+  
+  .daily-stats {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .overview-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .stat-card {
+    min-width: 100px;
+    padding: 0.75rem;
+  }
+  
+  .stat-value {
+    font-size: 1.5rem;
+  }
+  
+  .stat-label {
+    font-size: 0.8rem;
+  }
+}
+
 /* Modal Styles */
 .modal {
   display: none;

@@ -30,19 +30,40 @@
         </div>
       </nav>
 
-      <header class="header modern-header">
-        <h1 class="title">Welcome Back!</h1>
-        <p class="subtitle">Ready to level up today?</p>
+      <header class="header modern-header welcome-section">
+        <div class="welcome-header">
+          <div class="welcome-text">
+            <h1 class="title">Welcome Back!</h1>
+            <p class="subtitle">Ready to level up today?</p>
+          </div>
+          <div class="daily-stats">
+            <div class="stat-card">
+              <span class="stat-value" id="todayTasks">0</span>
+              <span class="stat-label">Tasks Today</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value" id="activeGoals">0</span>
+              <span class="stat-label">Active Goals</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value" id="habitStreak">0</span>
+              <span class="stat-label">Day Streak</span>
+            </div>
+          </div>
+        </div>
       </header>
 
       <main class="main-content modern-main">
         <!-- Tasks Section -->
         <section class="notes-section tab-content active" id="tasks-section">
           <div class="notes-header">
-            <h2 class="notes-title">Quick Tasks</h2>
+            <h2 class="notes-title">
+              <span class="icon">📋</span>
+              Tasks
+            </h2>
             <button class="btn btn-add" id="addTaskBtn">Add Task</button>
           </div>
-          <div class="notes-grid" id="tasksGrid">
+          <div class="notes-grid modern-grid" id="tasksGrid">
             <!-- Tasks will be dynamically added here -->
           </div>
         </section>
@@ -50,10 +71,13 @@
         <!-- Goals Section -->
         <section class="notes-section tab-content" id="goals-section">
           <div class="notes-header">
-            <h2 class="notes-title">Goals</h2>
+            <h2 class="notes-title">
+              <span class="icon">🎯</span>
+              Goals
+            </h2>
             <button class="btn btn-add" id="addGoalBtn">Add Goal</button>
           </div>
-          <div class="notes-grid" id="goalsGrid">
+          <div class="notes-grid modern-grid" id="goalsGrid">
             <!-- Goals will be dynamically added here -->
           </div>
         </section>
@@ -61,10 +85,13 @@
         <!-- Habits Section -->
         <section class="notes-section tab-content" id="habits-section">
           <div class="notes-header">
-            <h2 class="notes-title">Habits</h2>
+            <h2 class="notes-title">
+              <span class="icon">⭐</span>
+              Habits
+            </h2>
             <button class="btn btn-add" id="addHabitBtn">Add Habit</button>
           </div>
-          <div class="notes-grid" id="habitsGrid">
+          <div class="notes-grid modern-grid" id="habitsGrid">
             <!-- Habits will be dynamically added here -->
           </div>
         </section>
@@ -78,5 +105,6 @@
     <script src="js/theme.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/appDb.js"></script>
+    <script src="js/stats.js"></script>
   </body>
 </html>
