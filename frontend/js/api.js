@@ -122,6 +122,10 @@ class ApiService {
         return this.request(`${API_CONFIG.ENDPOINTS.AUTH}/user/${userId}`, 'PUT', userData);
     }
 
+    async rewardUser(userId, rewardData) {
+        return this.request(`${API_CONFIG.ENDPOINTS.AUTH}/user/${userId}/reward`, 'POST', rewardData);
+    }
+
     // Reset API
     async resetDatabase() {
         return this.request(API_CONFIG.ENDPOINTS.RESET, 'POST');

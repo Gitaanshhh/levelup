@@ -7,7 +7,6 @@ class DataManager {
         this.tasks = [];
         this.goals = [];
         this.habits = [];
-        this.stats = this.loadUserStats();
         
         // Load data from backend
         this.loadAllData();
@@ -200,42 +199,45 @@ class DataManager {
 
     // User Stats Management
     loadUserStats() {
-        const stored = localStorage.getItem('levelup_user_stats');
-        if (stored) {
+        // Get from currentUser (actual logged in user)
+        const currentUserStr = localStorage.getItem('currentUser');
+        if (currentUserStr) {
             try {
-                return JSON.parse(stored);
+                const user = JSON.parse(currentUserStr);
+                return {
+                    level: user.Level || 1,
+                    currentXp: user.XP || 0,
+                    maxXp: (user.Level || 1) * 100,
+                    current_streak: 0
+                };
             } catch (e) {
-                console.error('Error parsing stats:', e);
+                console.error('Error parsing user data:', e);
             }
         }
+        
         return {
-            level: 85,
-            currentXp: 850000,
-            maxXp: 920000,
-            streak: 15,
-            current_streak: 15
+            level: 1,
+            currentXp: 0,
+            maxXp: 100,
+            current_streak: 0
         };
     }
 
     getUserStats() {
-        return this.stats;
+        // Always get fresh data from localStorage
+        return this.loadUserStats();
     }
 
     saveUserStats() {
-        localStorage.setItem('levelup_user_stats', JSON.stringify(this.stats));
+        // Stats are now managed through currentUser, no need for separate storage
         if (typeof updateNavbarUserInfo === 'function') {
             updateNavbarUserInfo();
         }
     }
 
     addXP(amount) {
-        this.stats.currentXp += amount;
-        while (this.stats.currentXp >= this.stats.maxXp) {
-            this.stats.currentXp -= this.stats.maxXp;
-            this.stats.level++;
-            this.stats.maxXp = Math.floor(this.stats.maxXp * 1.1);
-        }
-        this.saveUserStats();
+        // XP is now managed through the reward system
+        console.log('XP should be added through the reward API');
     }
 
     // Event notification

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Level Up - Gamified habit and quest tracker inspired by Solo Leveling">
+    <title>Level Up - Habit & Quest Tracker</title>
+    <link rel="stylesheet" href="css/styles.css">
+  </head>
+  <body>
+    <!-- Motivational Background -->
+    <div class="background-design">
+      <div class="bg-gradient"></div>
+      <div class="bg-shape"></div>
+    </div>
+    <div class="container">
+      <!-- Floating Navbar -->
+      <nav class="floating-navbar">
+        <div class="navbar-brand">
+          <a href="home.html" class="navbar-title">⬆️ LevelUp</a>
+        </div>
+        <div class="navbar-links">
+          <a href="home.html" class="tab-btn">Dashboard</a>
+          <a href="tasks.html" class="tab-btn">Tasks</a>
+          <a href="goals.html" class="tab-btn">Goals</a>
+          <a href="habits.html" class="tab-btn">Habits</a>
+          <a href="profile.html" class="tab-btn">Profile</a>
+          <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+            <span class="icon">🌙</span>
+          </button>
+        </div>
+        <div class="navbar-user">
+          <div class="user-info">
+            <span class="username" id="navUsername">Jinwou</span>
+            <div class="level-xp">
+              <span class="level-badge">Level <span id="navLevel">85</span></span>
+              <div class="xp-bar">
+                <div class="xp-fill" id="navXpFill" style="width: 92%"></div>
+              </div>
+              <span class="xp-text"><span id="navCurrentXp">850000</span> / <span id="navMaxXp">920000</span> XP</span>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <header class="header modern-header">
+        <h1 class="title">Level Up</h1>
+        <p class="subtitle">Gamified Habit & Quest Tracker</p>
+      </header>
+
+      <main class="main-content modern-main">
+        <section class="hero modern-hero">
+          <p class="description">
+            Transform your daily habits into an engaging experience.<br>
+            <span class="highlight">Track your progress, gain XP, and level up through consistent effort.</span>
+          </p>
+        </section>
+
+        <!-- Tasks Section -->
+        <section class="notes-section tab-content active" id="tasks-section">
+          <div class="notes-header">
+            <h2 class="notes-title">Quick Tasks</h2>
+            <button class="btn btn-add" id="addTaskBtn">Add Task</button>
+          </div>
+          <div class="notes-grid" id="tasksGrid">
+            <!-- Tasks will be dynamically added here -->
+          </div>
+        </section>
+
+        <!-- Goals Section -->
+        <section class="notes-section tab-content" id="goals-section">
+          <div class="notes-header">
+            <h2 class="notes-title">Goals</h2>
+            <button class="btn btn-add" id="addGoalBtn">Add Goal</button>
+          </div>
+          <div class="notes-grid" id="goalsGrid">
+            <!-- Goals will be dynamically added here -->
+          </div>
+        </section>
+
+        <!-- Habits Section -->
+        <section class="notes-section tab-content" id="habits-section">
+          <div class="notes-header">
+            <h2 class="notes-title">Habits</h2>
+            <button class="btn btn-add" id="addHabitBtn">Add Habit</button>
+          </div>
+          <div class="notes-grid" id="habitsGrid">
+            <!-- Habits will be dynamically added here -->
+          </div>
+        </section>
+
+        <!-- Profile Section -->
+        <section class="profile-section tab-content" id="profile-section">
+          <div class="profile-header">
+            <h2 class="notes-title">Profile & Analytics</h2>
+          </div>
+          <div class="profile-analytics" id="profileAnalytics">
+            <!-- Analytics will be rendered here by JS -->
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <p>&copy; 2025 Level Up. All rights reserved.</p>
+      </footer>
+    </div>
+
+    <script src="js/theme.js"></script>
+    <script src="js/navbar.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/data-manager.js"></script>
+  </body>
+</html>

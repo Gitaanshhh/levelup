@@ -44,15 +44,11 @@ function updateNavbarUserInfo() {
 }
 
 function getUserData() {
-    // Try to get current user from localStorage
     const currentUserStr = localStorage.getItem('currentUser');
-    console.log('Current user from localStorage:', currentUserStr);
     
     if (currentUserStr) {
         try {
             const user = JSON.parse(currentUserStr);
-            console.log('Parsed user data:', user);
-            
             return {
                 username: user.Username || user.Name || 'User',
                 level: user.Level || 1,
@@ -60,49 +56,20 @@ function getUserData() {
                 maxXp: calculateMaxXP(user.Level || 1)
             };
         } catch (e) {
-            console.error('Error parsing current user:', e);
+            console.error('Error parsing user data:', e);
         }
     }
     
-    // Fallback to stats from dataManager
-    if (window.dataManager && window.dataManager.stats) {
-        const stats = window.dataManager.stats;
-        return {
-            username: 'User',
-            level: stats.level || 1,
-            currentXp: stats.currentXp || 0,
-            maxXp: stats.maxXp || 1000
-        };
-    }
-    
-    // Try levelup_user_stats as last resort
-    const storedData = localStorage.getItem('levelup_user_stats');
-    if (storedData) {
-        try {
-            const stats = JSON.parse(storedData);
-            return {
-                username: 'User',
-                level: stats.level || 1,
-                currentXp: stats.currentXp || 0,
-                maxXp: stats.maxXp || 1000
-            };
-        } catch (e) {
-            console.error('Error parsing user stats:', e);
-        }
-    }
-    
-    // Default user data
     return {
         username: 'User',
         level: 1,
         currentXp: 0,
-        maxXp: 1000
+        maxXp: 100
     };
 }
 
 function calculateMaxXP(level) {
-    // Simple formula: level * 1000
-    return level * 1000;
+    return level * 100;
 }
 
 function formatNumber(num) {

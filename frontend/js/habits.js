@@ -173,6 +173,11 @@ class HabitsPageManager {
             if (newCurrentStreak > habit.BestStreak) {
                 newBestStreak = newCurrentStreak;
             }
+            
+            // Award XP when habit is completed
+            if (window.xpManager) {
+                window.xpManager.awardHabitXP(newCurrentStreak);
+            }
         } else {
             newCurrentStreak = Math.max(0, habit.CurrentStreak - 1);
         }

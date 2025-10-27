@@ -17,6 +17,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Update add button visibility on load
     updateAddButtonVisibility();
+    
+    // Listen for user data updates
+    window.addEventListener('userDataUpdated', () => {
+        updateXPProgress();
+        updateStreakFlame();
+    });
 });
 
 // Modal Management
@@ -210,19 +216,14 @@ async function loadQuests() {
     }
     
     try {
-        console.log('Loading quests...');
         const response = await window.api.getTasks();
-        console.log('Tasks API response:', response);
         const allTasks = response.tasks || [];
-        console.log('All tasks:', allTasks.length);
         const today = getTodayIST();
-        console.log('Today IST:', today);
         
         // Filter for daily tasks only
         const dailyTasks = allTasks.filter(taskCollection => 
             taskCollection.Category === 'daily'
         );
-        console.log('Daily tasks:', dailyTasks.length);
         
         // Flatten to individual tasks
         const quests = dailyTasks.flatMap(collection => 
@@ -233,8 +234,6 @@ async function loadQuests() {
                 difficulty: item.Priority || 5
             }))
         ).filter(quest => quest.title);
-        
-        console.log('Filtered quests:', quests.length);
 
         questList.innerHTML = quests.length > 0 ? quests.map(quest => `
             <div class="quest-item ${quest.completed ? 'completed' : ''}" data-id="${quest.id}">
@@ -319,11 +318,8 @@ async function loadGoals() {
     try {
         console.log('Loading goals...');
         const response = await window.api.getGoals();
-        console.log('Goals API response:', response);
         const allGoals = response.goals || [];
-        console.log('All goals:', allGoals.length);
         const today = getTodayIST();
-        console.log('Today IST:', today);
         
         // Filter goals with items that have today's deadline
         const todaysGoals = allGoals.filter(goal => 
@@ -334,8 +330,6 @@ async function loadGoals() {
             items: (goal.Items || []).filter(item => item.Deadline === today),
             category: goal.Category
         }));
-        
-        console.log('Today\'s goals:', todaysGoals.length);
 
         goalsGrid.innerHTML = todaysGoals.length > 0 ? todaysGoals.map(goal => `
             <div class="goal-card" data-id="${goal.id}">
@@ -374,11 +368,8 @@ async function loadHabits() {
     }
     
     try {
-        console.log('Loading habits...');
         const response = await window.api.getHabits();
-        console.log('Habits API response:', response);
         const habits = response.habits || [];
-        console.log('Habits count:', habits.length);
 
         habitsGrid.innerHTML = habits.length > 0 ? habits.map(habit => `
             <div class="habit-item-dash" data-id="${habit.id}">
@@ -460,15 +451,25 @@ function updateXPProgress() {
 }
 
 // Streak Management
-function updateStreakFlame() {
-    const stats = window.dataManager.getUserStats();
+async function updateStreakFlame() {
     const streakValue = document.querySelector('.flame-value');
     const streakFlame = document.getElementById('streakFlame');
-    if (streakValue) streakValue.textContent = stats.current_streak;
     
-    // Update flame intensity based on streak
-    const intensity = Math.min(stats.current_streak / 30, 1); // Max intensity at 30 day streak
-    if (streakFlame) streakFlame.style.setProperty('--flame-intensity', intensity);
+    try {
+        // Get actual streak from habits
+        const response = await window.api.getHabits();
+        const habits = response.habits || [];
+        const totalStreak = habits.reduce((sum, habit) => sum + (habit.CurrentStreak || 0), 0);
+        
+        if (streakValue) streakValue.textContent = totalStreak;
+        
+        // Update flame intensity based on streak
+        const intensity = Math.min(totalStreak / 30, 1);
+        if (streakFlame) streakFlame.style.setProperty('--flame-intensity', intensity);
+    } catch (error) {
+        console.error('Error updating streak:', error);
+        if (streakValue) streakValue.textContent = '0';
+    }
 }
 
 // Daily Quote

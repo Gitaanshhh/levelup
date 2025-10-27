@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException
 from config.database import users_collection, _connected_to_mongo
 from models.user import User
 from schema.schemas import individual_serial
+from services.xp_service import award_xp, calculate_task_xp, calculate_habit_xp, calculate_goal_xp
 from bson import ObjectId
 import hashlib
 
@@ -140,3 +141,55 @@ async def update_user(user_id: str, update_data: dict):
 		raise
 	except Exception as e:
 		raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post('/user/{user_id}/reward')
+async def reward_user(user_id: str, reward_data: dict):
+	"""
+	Award XP to user for completing tasks, habits, or goals.
+	Expected payload: {"type": "task|habit|goal", "priority": 5, "streak": 1, "progress": 100}
+	"""
+	try:
+		filter_id = ObjectId(user_id) if _connected_to_mongo else user_id
+		user = users_collection.find_one({"_id": filter_id})
+		
+		if not user:
+			raise HTTPException(status_code=404, detail="User not found")
+		
+		reward_type = reward_data.get('type', 'task')
+		xp_to_add = 0
+		
+		if reward_type == 'task':
+			priority = reward_data.get('priority', 5)
+			xp_to_add = calculate_task_xp(priority, True)
+		elif reward_type == 'habit':
+			streak = reward_data.get('streak', 1)
+			xp_to_add = calculate_habit_xp(streak)
+		elif reward_type == 'goal':
+			progress = reward_data.get('progress', 100)
+			xp_to_add = calculate_goal_xp(progress)
+		
+		current_xp = user.get('XP', 0)
+		current_level = user.get('Level', 1)
+		
+		result = award_xp(current_xp, current_level, xp_to_add)
+		
+		update_result = users_collection.find_one_and_update(
+			{"_id": filter_id},
+			{"$set": {"XP": result['XP'], "Level": result['Level']}},
+			return_document=True
+		)
+		
+		user_data = individual_serial(update_result)
+		user_data.pop('Password', None)
+		
+		return {
+			"message": "XP awarded successfully",
+			"user": user_data,
+			"reward": result
+		}
+	except HTTPException:
+		raise
+	except Exception as e:
+		raise HTTPException(status_code=400, detail=str(e))
+

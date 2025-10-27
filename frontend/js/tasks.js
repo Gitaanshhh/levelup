@@ -169,6 +169,12 @@ class TasksPageManager {
         checkbox.addEventListener('change', (e) => {
             this.updateTaskItem(taskCollection, item.id, { Completed: e.target.checked });
             textarea.classList.toggle('completed', e.target.checked);
+            
+            // Award XP when task is completed
+            if (e.target.checked && window.xpManager) {
+                const priority = item.Priority || 5;
+                window.xpManager.awardTaskXP(priority);
+            }
         });
 
         textarea.addEventListener('input', (e) => {

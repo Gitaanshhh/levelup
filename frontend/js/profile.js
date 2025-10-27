@@ -2,13 +2,16 @@
 document.addEventListener('DOMContentLoaded', async () => {
     await loadUserProfile();
     await loadUserStats();
+    
+    // Listen for user data updates
+    window.addEventListener('userDataUpdated', async () => {
+        await loadUserProfile();
+    });
 });
 
 async function loadUserProfile() {
     try {
-        // Get current user from localStorage
         const userStr = localStorage.getItem('currentUser');
-        console.log('Profile - currentUser from localStorage:', userStr);
         
         if (!userStr) {
             console.error('No user data found');
@@ -16,7 +19,6 @@ async function loadUserProfile() {
         }
 
         const user = JSON.parse(userStr);
-        console.log('Profile - Parsed user data:', user);
         
         // Update profile sidebar
         document.getElementById('profileUsername').textContent = user.Username || user.Name || 'User';

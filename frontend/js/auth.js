@@ -34,6 +34,13 @@ function getCurrentUser() {
     return null;
 }
 
+// Make auth globally available
+window.auth = {
+    currentUser: null,
+    getCurrentUser: getCurrentUser,
+    logout: logout
+};
+
 // Auth check functionality
 document.addEventListener('DOMContentLoaded', () => {
     // Check if user is logged in
@@ -45,9 +52,16 @@ document.addEventListener('DOMContentLoaded', () => {
     // Display user info in navbar if available
     const user = getCurrentUser();
     if (user) {
+        window.auth.currentUser = user;
+        
         const usernameElement = document.querySelector('.navbar-username');
         if (usernameElement) {
             usernameElement.textContent = user.Username || user.Name || 'User';
+        }
+        
+        // Initialize XP Manager with user
+        if (window.xpManager) {
+            window.xpManager.userId = user.id;
         }
     }
 });

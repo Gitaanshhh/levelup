@@ -187,6 +187,13 @@ class GoalsPageManager {
             checkbox.addEventListener('change', (e) => {
                 const index = parseInt(e.target.dataset.index);
                 goal.Items[index].Completed = e.target.checked;
+                
+                // Award XP when goal item is completed
+                if (e.target.checked && window.xpManager) {
+                    const progress = this.calculateProgress(goal);
+                    window.xpManager.awardGoalXP(progress);
+                }
+                
                 this.updateGoal(goal.id, { Items: goal.Items });
             });
         });
