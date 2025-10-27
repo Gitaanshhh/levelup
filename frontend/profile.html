@@ -6,7 +6,7 @@
   <title>Profile | Level Up</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/profile.css">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="css/profile-extra.css">
 </head>
 <body>
   <div class="profile-container">
@@ -40,16 +40,18 @@
     <main class="profile-main">
       <aside class="profile-sidebar">
         <div class="profile-header">
-          <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Profile Photo" class="profile-photo">
+          <div class="profile-avatar">
+            <span class="avatar-text" id="avatarInitials">JD</span>
+          </div>
           <div class="profile-info">
-            <h2 class="profile-username">John Doe</h2>
-            <p class="profile-bio">Habit tracker enthusiast. Leveling up every day!</p>
+            <h2 class="profile-username" id="profileUsername">Loading...</h2>
+            <p class="profile-email" id="profileEmail">Loading...</p>
           </div>
         </div>
         <div class="profile-stats">
-          <div class="stat-pill">Level 8</div>
-          <div class="stat-pill">XP: 2,340</div>
-          <div class="stat-pill">Streak: 12d</div>
+          <div class="stat-pill">Level <span id="profileLevel">0</span></div>
+          <div class="stat-pill">XP: <span id="profileXP">0</span></div>
+          <div class="stat-pill">Points: <span id="profilePoints">0</span></div>
         </div>
         <div class="profile-actions">
           <button class="logout-btn" onclick="logout()">Logout</button>
@@ -57,73 +59,68 @@
       </aside>
 
       <div class="profile-content">
-        <div class="heatmap-card">
-          <h3>Contributions</h3>
-          <div id="profile-heatmap">
-            <div class="heatmap-grid"></div>
-          </div>
-        </div>
-
-        <div class="compact-grid">
-          <div class="compact-card">
-            <h4>Most Common Tasks</h4>
-            <div class="compact-stats">
-              <canvas id="tasksChart" width="300" height="120"></canvas>
+        <!-- User Statistics -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">📋</div>
+            <div class="stat-info">
+              <div class="stat-value" id="totalTasks">0</div>
+              <div class="stat-label">Total Tasks</div>
             </div>
           </div>
-
-          <div class="compact-card">
-            <h4>Completion Rate</h4>
-            <div class="compact-stats">
-              <canvas id="completionChart" width="300" height="120"></canvas>
+          
+          <div class="stat-card">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-info">
+              <div class="stat-value" id="totalGoals">0</div>
+              <div class="stat-label">Goals</div>
             </div>
           </div>
-
-          <div class="compact-card">
-            <h4>Quick Stats</h4>
-            <div class="compact-stats">
-              <div>
-                <div class="stat-big" id="longestStreak">21</div>
-                <div class="stat-small">Longest Streak</div>
-              </div>
-              <div>
-                <div class="stat-big" id="avgDailyTasks">5</div>
-                <div class="stat-small">Avg Daily</div>
-              </div>
-              <div>
-                <div class="stat-big" id="monthlyTasks">42</div>
-                <div class="stat-small">This Month</div>
-              </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon">⚡</div>
+            <div class="stat-info">
+              <div class="stat-value" id="totalHabits">0</div>
+              <div class="stat-label">Habits</div>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+              <div class="stat-value" id="completedTasks">0</div>
+              <div class="stat-label">Completed Tasks</div>
             </div>
           </div>
         </div>
 
-        <!-- Recent Tasks Log -->
-        <div class="recent-tasks-log">
-          <div class="recent-tasks-header">
-            <h3 class="recent-tasks-title">Recent Activity Log</h3>
-          </div>
-          <div class="task-log-list">
-            <div class="task-log-item">
-              <div class="task-log-info">
-                <span class="task-log-name">Morning Workout</span>
-                <span class="task-log-date">Today at 7:30 AM</span>
-              </div>
-              <span class="task-log-status completed">Completed</span>
+        <!-- Account Information -->
+        <div class="info-card">
+          <h3>Account Information</h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Full Name</span>
+              <span class="info-value" id="infoName">Loading...</span>
             </div>
-            <div class="task-log-item">
-              <div class="task-log-info">
-                <span class="task-log-name">Project Planning</span>
-                <span class="task-log-date">Today at 10:15 AM</span>
-              </div>
-              <span class="task-log-status in-progress">In Progress</span>
+            <div class="info-item">
+              <span class="info-label">Username</span>
+              <span class="info-value" id="infoUsername">Loading...</span>
             </div>
-            <div class="task-log-item">
-              <div class="task-log-info">
-                <span class="task-log-name">Read Book</span>
-                <span class="task-log-date">Yesterday at 8:45 PM</span>
-              </div>
-              <span class="task-log-status completed">Completed</span>
+            <div class="info-item">
+              <span class="info-label">Email</span>
+              <span class="info-value" id="infoEmail">Loading...</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Level</span>
+              <span class="info-value" id="infoLevel">0</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Total XP</span>
+              <span class="info-value" id="infoXP">0</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Total Points</span>
+              <span class="info-value" id="infoPoints">0</span>
             </div>
           </div>
         </div>
@@ -144,6 +141,7 @@
   </div>
 
   <script src="js/theme.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/navbar.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/profile.js"></script>

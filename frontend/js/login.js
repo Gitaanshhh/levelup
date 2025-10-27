@@ -18,10 +18,21 @@ document.addEventListener('DOMContentLoaded', () => {
             // Call backend API
             const response = await window.api.login(email, password);
             
+            console.log('=== LOGIN DEBUG ===');
+            console.log('Full login response:', response);
+            console.log('User object:', response.user);
+            console.log('User fields:', Object.keys(response.user || {}));
+            console.log('==================');
+            
             if (response.user) {
+                console.log('User data to store:', response.user);
+                
                 // Store login state and user data
                 localStorage.setItem('isLoggedIn', 'true');
                 localStorage.setItem('currentUser', JSON.stringify(response.user));
+                
+                // Verify it was stored
+                console.log('Stored currentUser:', localStorage.getItem('currentUser'));
                 
                 // Redirect to home page
                 window.location.href = 'home.html';
