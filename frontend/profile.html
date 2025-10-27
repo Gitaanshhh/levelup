@@ -10,16 +10,30 @@
 </head>
 <body>
   <div class="profile-container">
-    <nav class="floating-navbar">
-      <div class="navbar-brand">
-        <span class="navbar-title">Level Up</span>
+      <nav class="floating-navbar">
+        <div class="navbar-brand">
+        <a href="home.html" class="navbar-title">LevelUp</a>
       </div>
-      <div class="navbar-links">
-        <a href="home.html" class="tab-btn">Home</a>
-        <a href="profile.html" class="tab-btn active">Profile</a>
-        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
-          <span class="icon">🌙</span>
-        </button>
+        <div class="navbar-links">
+          <a href="home.html" class="tab-btn">Dashboard</a>
+          <a href="tasks.html" class="tab-btn">Tasks</a>
+          <a href="goals.html" class="tab-btn">Goals</a>
+          <a href="habits.html" class="tab-btn">Habits</a>
+          <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+            <span class="icon">🌙</span>
+          </button>
+        </div>
+        <div class="navbar-user">
+          <div class="user-info">
+            <a href="profile.html" class="username" id="navUsername">Jinwou</a>
+          <div class="level-xp">
+            <span class="level-badge">Level <span id="navLevel">85</span></span>
+            <div class="xp-bar">
+              <div class="xp-fill" id="navXpFill" style="width: 92%"></div>
+            </div>
+            <span class="xp-text"><span id="navCurrentXp">850000</span> / <span id="navMaxXp">920000</span> XP</span>
+          </div>
+        </div>
       </div>
     </nav>
 
@@ -130,6 +144,7 @@
   </div>
 
   <script src="js/theme.js"></script>
+  <script src="js/navbar.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/profile.js"></script>
 </body>

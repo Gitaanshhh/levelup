@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Level Up - Goals & Objectives">
+    <title>Goals - Level Up</title>
+    <link rel="stylesheet" href="css/styles.css">
+  </head>
+  <body>
+    <div class="background-design">
+      <div class="bg-gradient"></div>
+      <div class="bg-shape"></div>
+    </div>
+    <div class="container">
+      <!-- Floating Navbar -->
+      <nav class="floating-navbar">
+        <div class="navbar-brand">
+          <a href="home.html" class="navbar-title">LevelUp</a>
+        </div>
+        <div class="navbar-links">
+          <a href="home.html" class="tab-btn">Dashboard</a>
+          <a href="tasks.html" class="tab-btn">Tasks</a>
+          <a href="goals.html" class="tab-btn active">Goals</a>
+          <a href="habits.html" class="tab-btn">Habits</a>
+          <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+            <span class="icon">🌙</span>
+          </button>
+        </div>
+        <div class="navbar-user">
+          <div class="user-info">
+            <a href="profile.html" class="username" id="navUsername">Jinwou</a>
+            <div class="level-xp">
+              <span class="level-badge">Level <span id="navLevel">85</span></span>
+              <div class="xp-bar">
+                <div class="xp-fill" id="navXpFill" style="width: 92%"></div>
+              </div>
+              <span class="xp-text"><span id="navCurrentXp">850000</span> / <span id="navMaxXp">920000</span> XP</span>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <header class="header modern-header">
+        <h1 class="title">S-Rank Objectives: Pursue Greatness</h1>
+      </header>
+
+      <main class="main-content">
+        <div class="goals-layout">
+          <section class="goals-main">
+            <h2 class="section-title">Active Objectives</h2>
+            <div class="goals-grid" id="goalsGrid">
+              <!-- Goals will be dynamically added here -->
+            </div>
+          </section>
+          
+          <aside class="goals-sidebar">
+            <div class="sidebar-section">
+              <h3 class="sidebar-title">Goal Categories</h3>
+              <div class="category-filters" id="categoryFilters">
+                <button class="category-btn active" data-category="all">All</button>
+                <button class="category-btn" data-category="personal">Personal</button>
+                <button class="category-btn" data-category="professional">Professional</button>
+                <button class="category-btn" data-category="health">Fitness</button>
+                <button class="category-btn" data-category="learning">Learning</button>
+              </div>
+            </div>
+            
+            <div class="sidebar-section">
+              <h3 class="sidebar-title">Completed Goals (Archive)</h3>
+              <div class="completed-goals" id="completedGoals">
+                <!-- Completed goals will be shown here -->
+              </div>
+            </div>
+          </aside>
+        </div>
+        
+        <button class="floating-add-btn" id="addGoalBtn" title="Add New Goal">+</button>
+      </main>
+
+      <footer class="footer">
+        <p>&copy; 2025 Level Up. All rights reserved.</p>
+      </footer>
+    </div>
+
+    <script src="js/theme.js"></script>
+    <script src="js/navbar.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/data-manager.js"></script>
+    <script src="js/goals.js"></script>
+  </body>
+</html>

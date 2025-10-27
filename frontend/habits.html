@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Level Up - Daily Habits">
+    <title>Habits - Level Up</title>
+    <link rel="stylesheet" href="css/styles.css">
+  </head>
+  <body>
+    <div class="background-design">
+      <div class="bg-gradient"></div>
+      <div class="bg-shape"></div>
+    </div>
+    <div class="container">
+      <!-- Floating Navbar -->
+      <nav class="floating-navbar">
+        <div class="navbar-brand">
+          <a href="home.html" class="navbar-title">LevelUp</a>
+        </div>
+        <div class="navbar-links">
+          <a href="home.html" class="tab-btn">Dashboard</a>
+          <a href="tasks.html" class="tab-btn">Tasks</a>
+          <a href="goals.html" class="tab-btn">Goals</a>
+          <a href="habits.html" class="tab-btn active">Habits</a>
+          <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+            <span class="icon">🌙</span>
+          </button>
+        </div>
+        <div class="navbar-user">
+          <div class="user-info">
+            <a href="profile.html" class="username" id="navUsername">Jinwou</a>
+            <div class="level-xp">
+              <span class="level-badge">Level <span id="navLevel">85</span></span>
+              <div class="xp-bar">
+                <div class="xp-fill" id="navXpFill" style="width: 92%"></div>
+              </div>
+              <span class="xp-text"><span id="navCurrentXp">850000</span> / <span id="navMaxXp">920000</span> XP</span>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <header class="header modern-header">
+        <h1 class="title">Daily Habits & Routines</h1>
+      </header>
+
+      <main class="main-content">
+        <div class="habits-layout">
+          <section class="habits-main">
+            <h2 class="section-title">Daily Habits</h2>
+            <div class="habits-list" id="habitsList">
+              <!-- Daily habits will be dynamically added here -->
+            </div>
+          </section>
+          
+          <aside class="habits-sidebar">
+            <div class="sidebar-section">
+              <h3 class="sidebar-title">Habit Tracker</h3>
+              <div class="streak-info">
+                <div class="streak-card">
+                  <span class="streak-label">Current Streak:</span>
+                  <span class="streak-value" id="currentStreak">15 Days</span>
+                </div>
+              </div>
+              <div id="habitCalendar" class="habit-calendar">
+                <!-- Calendar will be generated here -->
+              </div>
+            </div>
+            
+            <div class="sidebar-section">
+              <h3 class="sidebar-title">Stats & Analytics</h3>
+              <div class="stats-summary" id="statsInfo">
+                <div class="stat-item">
+                  <span class="stat-label">Tasks Completed This Week</span>
+                  <span class="stat-value" id="weeklyTasks">45</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">Average Productivity Score</span>
+                  <span class="stat-value" id="productivityScore">A-</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+        
+        <button class="floating-add-btn" id="addHabitBtn" title="Add New Habit">+</button>
+      </main>
+
+      <footer class="footer">
+        <p>&copy; 2025 Level Up. All rights reserved.</p>
+      </footer>
+    </div>
+
+    <script src="js/theme.js"></script>
+    <script src="js/navbar.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/data-manager.js"></script>
+    <script src="js/habits.js"></script>
+  </body>
+</html>

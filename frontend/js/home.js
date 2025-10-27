@@ -1,11 +1,5 @@
-// appDb will be assigned when the DOM is ready. Prefer the singleton created by appDb script.
-let appDb;
-
 // Dashboard Initialization
 document.addEventListener('DOMContentLoaded', () => {
-    // Prefer existing manager created by appDb.js; create one if missing
-    appDb = window.notesManager || (window.notesManager = new NotesManager());
-
     initializeDashboard();
     initializeModal();
     loadQuests();
@@ -21,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(updateXPProgress, 60000);
     setInterval(updateStreakFlame, 60000);
 
-    // Ensure add button visibility on load
+    // Update add button visibility on load
     updateAddButtonVisibility();
 });
 
@@ -90,7 +84,7 @@ function initializeModal() {
             let result;
             switch(formData.type) {
                 case 'task':
-                    result = await appDb.addTask({
+                    result = await window.dataManager.addTask({
                         title: formData.title,
                         description: formData.description,
                         difficulty: formData.difficulty,
@@ -101,7 +95,7 @@ function initializeModal() {
                     break;
 
                 case 'goal':
-                    result = await appDb.addGoal({
+                    result = await window.dataManager.addGoal({
                         title: formData.title,
                         description: formData.description,
                         difficulty: formData.difficulty,
@@ -112,7 +106,7 @@ function initializeModal() {
                     break;
 
                 case 'habit':
-                    result = await appDb.addHabit({
+                    result = await window.dataManager.addHabit({
                         title: formData.title,
                         description: formData.description,
                         difficulty: formData.difficulty,
@@ -192,7 +186,7 @@ function initializeDashboard() {
     }
 
     // Load user level and stats
-    const stats = appDb.getUserStats();
+    const stats = window.dataManager.getUserStats();
     const levelEl = document.getElementById('levelInfo');
     const streakEl = document.getElementById('currentStreak');
     if (levelEl) levelEl.textContent = `Lvl ${stats.level}`;
@@ -203,7 +197,7 @@ function initializeDashboard() {
 function loadQuests() {
     const questList = document.getElementById('dailyQuestList');
     if (!questList) return; // nothing to render on this page
-    const quests = appDb.getTodaysTasks();
+    const quests = window.dataManager.getTodaysTasks();
 
     questList.innerHTML = quests.length > 0 ? quests.map(quest => `
         <div class="quest-item ${quest.completed ? 'completed' : ''}" data-id="${quest.id}">
@@ -222,7 +216,7 @@ function loadQuests() {
 }
 
 function updateQuestProgress() {
-    const quests = appDb.getTodaysTasks();
+    const quests = window.dataManager.getTodaysTasks();
     const completed = quests.filter(q => q.completed).length;
     const total = quests.length;
     const progressBarWrap = document.getElementById('questProgressBar');
@@ -256,7 +250,7 @@ function toggleQuest(checkbox) {
     questItem.classList.toggle('completed');
 
     // Update data
-    appDb.updateTaskStatus(questId, completed).then(() => {
+    window.dataManager.updateTaskStatus(questId, completed).then(() => {
         // Update progress after successful update
         updateQuestProgress();
         updateXPProgress();
@@ -278,7 +272,7 @@ function toggleQuest(checkbox) {
 function loadGoals() {
     const goalsGrid = document.getElementById('goalsGrid');
     if (!goalsGrid) return;
-    const goals = appDb.getActiveGoals();
+    const goals = window.dataManager.getActiveGoals();
 
     goalsGrid.innerHTML = goals.length > 0 ? goals.map(goal => `
         <div class="goal-card" data-id="${goal.id}">
@@ -293,7 +287,7 @@ function loadGoals() {
 }
 
 function showGoalDetails(goalId) {
-    const goal = appDb.getGoal(parseInt(goalId));
+    const goal = window.dataManager.getGoal(parseInt(goalId));
     if (!goal) return;
     
     // Implementation for showing goal details modal
@@ -304,7 +298,7 @@ function showGoalDetails(goalId) {
 function loadHabits() {
     const habitsGrid = document.getElementById('habitsGrid');
     if (!habitsGrid) return;
-    const habits = appDb.getDailyHabits();
+    const habits = window.dataManager.getDailyHabits();
 
     habitsGrid.innerHTML = habits.length > 0 ? habits.map(habit => `
         <div class="habit-icon" data-id="${habit.id}">
@@ -323,7 +317,7 @@ function loadHabits() {
 
 function toggleHabit(habitElement) {
     const habitId = parseInt(habitElement.dataset.id);
-    const habit = appDb.getHabit(habitId);
+    const habit = window.dataManager.getHabit(habitId);
     if (!habit) return;
     
     // Calculate new progress
@@ -331,7 +325,7 @@ function toggleHabit(habitElement) {
     const newProgress = Math.min(100, habit.progress + progressIncrement);
     
     // Update data
-    appDb.updateHabitProgress(habitId, newProgress).then(() => {
+    window.dataManager.updateHabitProgress(habitId, newProgress).then(() => {
         // Update UI
         const progressElement = habitElement.querySelector('.habit-progress');
         const targetElement = habitElement.querySelector('.habit-target');
@@ -353,7 +347,7 @@ function toggleHabit(habitElement) {
 function loadAchievements() {
     const achievementsGrid = document.getElementById('achievementsGrid');
     if (!achievementsGrid) return;
-    const achievements = appDb.getAchievements();
+    const achievements = window.dataManager.getAchievements();
 
     achievementsGrid.innerHTML = achievements.length > 0 ? achievements.map(achievement => `
         <div class="achievement-badge ${achievement.unlocked ? '' : 'locked'}"
@@ -365,7 +359,7 @@ function loadAchievements() {
 
 // XP Progress Management
 function updateXPProgress() {
-    const stats = appDb.getUserStats();
+    const stats = window.dataManager.getUserStats();
     const xpFill = document.getElementById('xpFill');
     const xpText = document.getElementById('xpText');
     const levelInfo = document.getElementById('levelInfo');
@@ -380,7 +374,7 @@ function updateXPProgress() {
 
 // Streak Management
 function updateStreakFlame() {
-    const stats = appDb.getUserStats();
+    const stats = window.dataManager.getUserStats();
     const streakValue = document.querySelector('.flame-value');
     const streakFlame = document.getElementById('streakFlame');
     if (streakValue) streakValue.textContent = stats.current_streak;

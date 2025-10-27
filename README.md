@@ -1,53 +1,187 @@
-# Level Up - Web-based Habit and Quest Tracker App
+# Level Up - Gamified Habit & Quest Tracker
+
+A web-based productivity and habit tracking application inspired by Solo Leveling. Transform your daily habits into an engaging experience through gamification with XP, levels, and streaks.
+
+## ✨ Features
+
+- **Task Management**: Create and track daily tasks with deadlines
+- **Goal Tracking**: Set and monitor long-term objectives  
+- **Habit Building**: Develop consistent daily routines
+- **Gamification**: Earn XP, level up, and maintain streaks
+- **Clean UI**: Minimal, modern interface with dark theme
+- **Backend API**: Full REST API with MongoDB storage
+- **Real-time Sync**: Frontend automatically syncs with backend
+
+## 🚀 Quick Start
+
+### Prerequisites
+- Python 3.8+
+- MongoDB (local or Atlas)
+- Modern web browser
+
+### Backend Setup
+
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+2. Configure MongoDB connection in `backend/config/database.py`
+
+3. Start the backend server:
+```bash
+cd backend
+uvicorn main:app --reload
+```
+
+The API will be available at `http://127.0.0.1:8000`
+
+### Frontend Setup
+
+1. Open `frontend/home.html` in your browser, or
+2. Use a local server:
+```bash
+cd frontend
+python -m http.server 8080
+```
+
+Then navigate to `http://localhost:8080/home.html`
+
+## 📁 Project Structure
+
+```
+LevelUp/
+├── backend/
+│   ├── main.py              # FastAPI application entry point
+│   ├── scheduler.py         # Background task scheduler
+│   ├── routes/              # API route handlers
+│   │   ├── route.py         # Tasks endpoints
+│   │   ├── goals_route.py   # Goals endpoints
+│   │   ├── habits_route.py  # Habits endpoints
+│   │   └── reset_route.py   # Reset/admin endpoints
+│   ├── models/              # Pydantic models
+│   ├── config/              # Database configuration
+│   └── schema/              # Data schemas
+├── frontend/
+│   ├── home.html            # Dashboard page
+│   ├── tasks.html           # Tasks page
+│   ├── goals.html           # Goals page
+│   ├── habits.html          # Habits page
+│   ├── profile.html         # User profile page
+│   ├── css/                 # Stylesheets
+│   └── js/                  # JavaScript files
+│       ├── api.js           # Backend API service
+│       ├── data-manager.js  # Data management layer
+│       ├── home.js          # Dashboard logic
+│       ├── navbar.js        # Navigation bar with user stats
+│       └── theme.js         # Theme switcher
+└── requirements.txt         # Python dependencies
+
+## 🔌 API Endpoints
+
+### Tasks
+- `GET /tasks/` - Get all tasks
+- `POST /tasks/` - Create new task
+- `GET /tasks/{id}` - Get specific task
+- `PUT /tasks/{id}` - Update task
+- `DELETE /tasks/{id}` - Delete task
+
+### Goals
+- `GET /goals/` - Get all goals
+- `POST /goals/` - Create new goal
+- `GET /goals/{id}` - Get specific goal
+- `PUT /goals/{id}` - Update goal
+- `DELETE /goals/{id}` - Delete goal
+
+### Habits
+- `GET /habits/` - Get all habits
+- `POST /habits/` - Create new habit
+- `GET /habits/{id}` - Get specific habit
+- `PUT /habits/{id}` - Update habit
+- `DELETE /habits/{id}` - Delete habit
+
+## 🎨 Tech Stack
+
+- **Frontend**: HTML5, CSS3, Vanilla JavaScript
+- **Backend**: FastAPI (Python)
+- **Database**: MongoDB
+- **Styling**: Custom CSS with dark theme
+- **Charts**: Chart.js (for profile analytics)
+
+## 📝 Recent Cleanup
+
+**Files Removed:**
+- `frontend/js/app.js` (unused)
+- `backend/backend.txt` (old planning notes)
+- `backend/data/tasks.json` (replaced by MongoDB)
+
+**Code Simplified:**
+- Replaced complex `appDb.js` with clean `data-manager.js`
+- Created `api.js` service layer for all backend calls
+- Updated all pages to use new architecture
+- Fixed navigation routing between pages
+- Added user info (level & XP) to navbar
+
+## 🔧 Configuration
+
+Edit `frontend/js/api.js` to change API URL:
+```javascript
+const API_CONFIG = {
+    BASE_URL: 'http://127.0.0.1:8000',  // Change this for production
+    ...
+};
+```
+
+## 📊 Database Schema
+
+**Tasks:**
+```json
+{
+  "title": "string",
+  "description": "string",
+  "difficulty": "easy|medium|hard",
+  "deadline": "date",
+  "completed": "boolean"
+}
+```
+
+**Goals:**
+```json
+{
+  "title": "string",
+  "description": "string",
+  "difficulty": "easy|medium|hard",
+  "progress": "number",
+  "deadline": "date"
+}
+```
+
+**Habits:**
+```json
+{
+  "title": "string",
+  "description": "string",
+  "difficulty": "easy|medium|hard",
+  "frequency": "number",
+  "progress": "number"
+}
+```
+
+## 🤝 Contributing
+
+This is a student project for Software Engineering Lab. Feel free to fork and modify for your own use!
+
+## 📄 License
+
+See LICENSE file for details.
 
 ## TO DO :
 - Reward system
-- Verify Resetting - maybe set local timezone when signing up or automatically 
-- Habit traking backend logic
-- Data viz
-- User details and leveling sys
-- Improve UI
-
-## Overview
-
-Level Up is a web-based productivity and habit tracking application inspired by the Solo Leveling universe. It helps users manage daily, weekly, and monthly goals and track both positive habits to build and negative habits to break. Gamified systems like XP, streaks, and leveling motivate consistent self-improvement.
-
-This project is developed as part of a Software Engineering Lab by a team of three students with a background in web development, Python, and databases. It is built using HTML, CSS, and JavaScript for the frontend and FastAPI for the backend with MongoDB for persistent storage.
-
-## Features
-
-- Create and manage daily, weekly, and monthly tasks
-- Add quests for short-term and long-term goals
-- Track positive and negative habits
-- XP and leveling system
-- Progress analytics with charts
-- User authentication using JWT
-- Responsive UI with light and dark themes
-- REST API with CRUD functionality
-- MongoDB database integration
-
-## Tech Stack
-
-| Layer                | Technology Used                     |
-|----------------------|-------------------------------------|
-| Frontend             | HTML, CSS, JavaScript               |
-| Backend              | FastAPI (Python)                    |
-| Database             | MongoDB                             |
-| Authentication       | JWT                                 |
-| Charts               | Chart.js                            |
-| Version Control      | Git and GitHub                      |
-| Deployment           | GitHub Pages (Frontend), Render/Railway (Backend) |
-| Project Management   | GitHub Projects                     |
-
-## Abstract
-
-Level Up is a gamified web application that transforms productivity into an engaging experience. It allows users to track habits and quests, gain XP for progress, and level up through consistent effort. Built using HTML, CSS, JavaScript, FastAPI, and MongoDB, it focuses on a clean interface, fast performance, and engaging feedback mechanisms.
-
-## Folder Structure
-
-```
-levelup/
-│
+- Verify Resetting - set local timezone
+- Habit tracking backend logic improvements
+- Enhanced data visualization
+- User authentication system
+- Profile customization
 ├── frontend/
 │   ├── index.html
 │   ├── css/
