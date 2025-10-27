@@ -11,6 +11,7 @@ function closeLogoutModal() {
 
 function confirmLogout() {
     localStorage.removeItem('isLoggedIn');
+    localStorage.removeItem('currentUser');
     window.location.href = 'login.html';
 }
 
@@ -19,11 +20,34 @@ function logout() {
     showLogoutModal();
 }
 
+// Get current user
+function getCurrentUser() {
+    const userStr = localStorage.getItem('currentUser');
+    if (userStr) {
+        try {
+            return JSON.parse(userStr);
+        } catch (e) {
+            console.error('Error parsing user data:', e);
+            return null;
+        }
+    }
+    return null;
+}
+
 // Auth check functionality
 document.addEventListener('DOMContentLoaded', () => {
     // Check if user is logged in
     if (localStorage.getItem('isLoggedIn') !== 'true') {
         window.location.href = 'login.html';
         return;
+    }
+
+    // Display user info in navbar if available
+    const user = getCurrentUser();
+    if (user) {
+        const usernameElement = document.querySelector('.navbar-username');
+        if (usernameElement) {
+            usernameElement.textContent = user.Username || user.Name || 'User';
+        }
     }
 });

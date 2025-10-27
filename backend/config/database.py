@@ -12,6 +12,7 @@ db = None
 collection_name = None
 goals_collection = None
 habits_collection = None
+users_collection = None
 _connected_to_mongo = False
 
 try:
@@ -25,6 +26,7 @@ try:
 	collection_name = db["tasks_collection"]
 	goals_collection = db["goals_collection"]
 	habits_collection = db["habits_collection"]
+	users_collection = db["users_collection"]
 	_connected_to_mongo = True
 	print(f'Connected to MongoDB at {MONGO_URI}')
 except Exception as e:

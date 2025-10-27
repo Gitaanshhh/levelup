@@ -1,26 +1,18 @@
-"""
-Pydantic models for task data validation and structure definition.
+﻿"""
+Pydantic models for habit data validation and structure definition.
 """
 from pydantic import BaseModel
-from typing import Optional, List
+from typing import Optional
 from datetime import date
 
 class Habit(BaseModel):
 	"""
-	Represents a single task item within a task collection.
+	Represents a single habit with tracking information.
+	Each habit is a standalone entity that can be checked daily.
 	"""
-	Text: str
+	Title: str
+	Tag: str = "health"
 	Completed: bool = False
-	Date: date
-	CurrentStreak: int
-	BestStreak: int
-	Category: str               #Daily, Weekly or monthly period
-	Frequency: int
-
-class Habits(BaseModel):
-	"""
-	Represents a collection of related tasks with category and title.
-	"""
-	Title: str                  #Not required
-	Category: str               #Good/Bad -> Gain/Lose
-	Items: List[Habit] = []
+	CurrentStreak: int = 0
+	BestStreak: int = 0
+	Color: str = "#9B8DC7"

@@ -125,3 +125,30 @@
   25% { transform: translateX(-5px); }
   75% { transform: translateX(5px); }
 }
+/* Success message styling */
+.success-message {
+  background: #bbf7d0;
+  border: 1px solid #4ade80;
+  color: #16a34a;
+  padding: 0.8rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+  display: none;
+}
+
+.success-message.show {
+  display: block;
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

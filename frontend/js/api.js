@@ -5,7 +5,8 @@ const API_CONFIG = {
         TASKS: '/tasks',
         GOALS: '/goals',
         HABITS: '/habits',
-        RESET: '/api/reset'
+        RESET: '/api/reset',
+        AUTH: '/auth'
     }
 };
 
@@ -104,9 +105,26 @@ class ApiService {
         return this.request(`${API_CONFIG.ENDPOINTS.HABITS}/${id}`, 'DELETE');
     }
 
+    // Auth API
+    async login(email, password) {
+        return this.request(`${API_CONFIG.ENDPOINTS.AUTH}/login`, 'POST', { email, password });
+    }
+
+    async register(userData) {
+        return this.request(`${API_CONFIG.ENDPOINTS.AUTH}/register`, 'POST', userData);
+    }
+
+    async getUser(userId) {
+        return this.request(`${API_CONFIG.ENDPOINTS.AUTH}/user/${userId}`);
+    }
+
+    async updateUser(userId, userData) {
+        return this.request(`${API_CONFIG.ENDPOINTS.AUTH}/user/${userId}`, 'PUT', userData);
+    }
+
     // Reset API
     async resetDatabase() {
-        return this.request(API_CONFIG.ENDPOINTS.RESET + '/reset', 'POST');
+        return this.request(API_CONFIG.ENDPOINTS.RESET, 'POST');
     }
 }
 

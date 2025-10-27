@@ -131,15 +131,23 @@ class GoalsPageManager {
             <div class="goal-item">
                 <input type="checkbox" class="goal-checkbox" data-index="${idx}" ${item.Completed ? 'checked' : ''}/>
                 <input type="text" class="goal-text" data-index="${idx}" value="${item.Text || ''}" placeholder="Goal task..."/>
+                <input type="date" class="goal-deadline" data-index="${idx}" value="${item.Deadline || ''}" title="Deadline"/>
                 <button class="item-delete-btn" data-index="${idx}">×</button>
             </div>
         `).join('');
         
         card.innerHTML = `
             <div class="goal-header">
-                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=${goal.Title}" alt="avatar" class="goal-avatar">
                 <input type="text" class="goal-title-input" value="${goal.Title || 'Untitled Goal'}" placeholder="Goal Title"/>
                 <button class="card-delete-btn" title="Delete Goal">×</button>
+            </div>
+            <div class="goal-category-section">
+                <select class="goal-category-select">
+                    <option value="personal" ${goal.Category === 'personal' ? 'selected' : ''}>Personal</option>
+                    <option value="professional" ${goal.Category === 'professional' ? 'selected' : ''}>Professional</option>
+                    <option value="health" ${goal.Category === 'health' ? 'selected' : ''}>Health</option>
+                    <option value="learning" ${goal.Category === 'learning' ? 'selected' : ''}>Learning</option>
+                </select>
             </div>
             <div class="goal-progress-section">
                 <span class="progress-label">Progress: ${progress}%</span>
@@ -159,14 +167,20 @@ class GoalsPageManager {
 
     attachGoalCardListeners(card, goal) {
         const titleInput = card.querySelector('.goal-title-input');
+        const categorySelect = card.querySelector('.goal-category-select');
         const checkboxes = card.querySelectorAll('.goal-checkbox');
         const textInputs = card.querySelectorAll('.goal-text');
+        const deadlineInputs = card.querySelectorAll('.goal-deadline');
         const deleteItemBtns = card.querySelectorAll('.item-delete-btn');
         const addItemBtn = card.querySelector('.add-goal-item-btn');
         const cardDeleteBtn = card.querySelector('.card-delete-btn');
 
         titleInput.addEventListener('input', (e) => {
             this.updateGoal(goal.id, { Title: e.target.value });
+        });
+
+        categorySelect.addEventListener('change', (e) => {
+            this.updateGoal(goal.id, { Category: e.target.value });
         });
 
         checkboxes.forEach(checkbox => {
@@ -189,16 +203,30 @@ class GoalsPageManager {
             });
         });
 
-        deleteItemBtns.forEach(btn => {
-            btn.addEventListener('click', (e) => {
+        deadlineInputs.forEach(input => {
+            input.addEventListener('change', (e) => {
                 const index = parseInt(e.target.dataset.index);
-                goal.Items.splice(index, 1);
+                goal.Items[index].Deadline = e.target.value;
                 this.updateGoal(goal.id, { Items: goal.Items });
             });
         });
 
+        deleteItemBtns.forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const index = parseInt(e.target.dataset.index);
+                if (goal.Items && goal.Items.length > index) {
+                    goal.Items.splice(index, 1);
+                    await this.updateGoal(goal.id, { Items: goal.Items });
+                    // Reload goals to update indices
+                    await this.loadGoals();
+                }
+            });
+        });
+
         addItemBtn.addEventListener('click', () => {
-            goal.Items.push({ Text: '', Completed: false, Priority: 5 });
+            goal.Items.push({ Text: '', Completed: false, Deadline: '', Priority: 5 });
             this.updateGoal(goal.id, { Items: goal.Items });
         });
 
@@ -214,7 +242,6 @@ class GoalsPageManager {
         item.className = 'completed-goal-item';
         
         item.innerHTML = `
-            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=${goal.Title}" alt="avatar" class="completed-avatar">
             <div class="completed-info">
                 <span class="completed-title">${goal.Title}</span>
                 <span class="completed-xp">+${goal.Items ? goal.Items.length * 100 : 100} XP</span>

@@ -208,6 +208,74 @@
   color: var(--muted);
 }
 
+/* Dashboard Habits Styles */
+.habit-item-dash {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 0.5rem;
+  transition: all 0.3s ease;
+}
+
+.habit-checkbox-dash {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: var(--success);
+}
+
+.habit-name-dash {
+  flex: 1;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.habit-streak-dash {
+  color: var(--warning);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Dashboard Goals Styles */
+.goal-item-dash {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+}
+
+.goal-item-dash input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+.goal-item-dash span {
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.goal-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.goal-category {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  background: rgba(0, 180, 216, 0.2);
+  color: var(--accent);
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
 /* Goals Grid */
 .goals-grid {
   display: grid;
@@ -1429,13 +1497,6 @@ main.modern-main {
   margin-bottom: 1rem;
 }
 
-.goal-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--bg);
-}
-
 .goal-title-input {
   flex: 1;
   background: transparent;
@@ -1467,6 +1528,32 @@ main.modern-main {
 
 .goal-progress-section {
   margin-bottom: 1rem;
+}
+
+.goal-category-section {
+  margin-bottom: 1rem;
+}
+
+.goal-category-select {
+  width: 100%;
+  padding: 0.5rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.goal-category-select:hover {
+  border-color: var(--accent);
+}
+
+.goal-category-select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(232, 184, 109, 0.1);
 }
 
 .progress-label {
@@ -1505,17 +1592,21 @@ main.modern-main {
   padding: 0.5rem;
   background: var(--bg);
   border-radius: 6px;
+  position: relative;
 }
 
 .goal-checkbox {
   width: 18px;
   height: 18px;
+  min-width: 18px;
   cursor: pointer;
   flex-shrink: 0;
+  accent-color: var(--accent);
 }
 
 .goal-text {
   flex: 1;
+  min-width: 0;
   background: transparent;
   border: none;
   color: var(--text);
@@ -1523,15 +1614,38 @@ main.modern-main {
   outline: none;
 }
 
+.goal-deadline {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 0.75rem;
+  padding: 0.25rem 0.4rem;
+  outline: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  min-width: 110px;
+  max-width: 110px;
+  width: 110px;
+}
+
+.goal-deadline::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  cursor: pointer;
+}
+
 .item-delete-btn {
   background: transparent;
   border: none;
   color: var(--muted);
-  font-size: 1.2rem;
+  font-size: 1.5rem;
+  line-height: 1;
   cursor: pointer;
-  padding: 0.25rem;
-  opacity: 0;
+  padding: 0.25rem 0.5rem;
+  margin-left: 0.25rem;
+  opacity: 0.7;
   transition: opacity 0.2s, color 0.2s;
+  flex-shrink: 0;
 }
 
 .goal-item:hover .item-delete-btn {
@@ -1540,6 +1654,7 @@ main.modern-main {
 
 .item-delete-btn:hover {
   color: var(--danger);
+  opacity: 1;
 }
 
 .add-goal-item-btn {
@@ -1621,12 +1736,6 @@ main.modern-main {
   border-radius: 8px;
 }
 
-.completed-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-}
-
 .completed-info {
   flex: 1;
   display: flex;
@@ -1699,36 +1808,51 @@ main.modern-main {
 }
 
 .habits-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 1.5rem;
 }
 
-.habit-section {
+.habit-card {
   background: var(--card);
   border-radius: 12px;
   padding: 1.5rem;
-  border-left: 4px solid var(--accent);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  border: 1px solid var(--border);
+  position: relative;
 }
 
-.habit-header {
+.habit-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  border-color: var(--accent);
+}
+
+.habit-card-header {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  justify-content: space-between;
   margin-bottom: 1rem;
 }
 
-.habit-title-input {
+.habit-title {
   flex: 1;
   background: transparent;
-  border: none;
+  border: 1px solid var(--border);
   color: var(--text);
   font-size: 1.1rem;
   font-weight: 600;
   outline: none;
+  padding: 0.5rem;
+  border-radius: 6px;
 }
 
-.section-delete-btn {
+.habit-title::placeholder {
+  color: var(--muted);
+}
+
+.habit-delete-btn {
   background: transparent;
   border: none;
   color: var(--muted);
@@ -1739,61 +1863,146 @@ main.modern-main {
   transition: opacity 0.2s, color 0.2s;
 }
 
-.habit-section:hover .section-delete-btn {
+.habit-card:hover .habit-delete-btn {
   opacity: 1;
 }
 
-.section-delete-btn:hover {
+.habit-delete-btn:hover {
   color: var(--danger);
 }
 
-.habit-items-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+.habit-progress {
   margin-bottom: 1rem;
 }
 
-.habit-item {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem;
-  background: var(--bg);
-  border-radius: 6px;
+.progress-text {
+  font-size: 0.85rem;
+  color: var(--muted);
 }
 
-.habit-checkbox {
-  width: 18px;
-  height: 18px;
-  cursor: pointer;
+.habit-streak-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.streak-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.streak-checkboxes {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.streak-checkbox {
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+  cursor: default;
+  accent-color: var(--success);
+  -webkit-appearance: checkbox;
+  appearance: checkbox;
+  border: 2px solid var(--border);
+  border-radius: 3px;
+  background-color: var(--bg);
   flex-shrink: 0;
 }
 
-.habit-text {
-  flex: 1;
-  background: transparent;
-  border: none;
-  color: var(--text);
-  font-size: 0.9rem;
-  outline: none;
+.streak-checkbox:checked {
+  background-color: var(--success);
+  border-color: var(--success);
 }
 
-.add-habit-item-btn {
+.streak-checkbox.best-streak {
+  accent-color: var(--warning);
+  border-color: var(--border);
+}
+
+.streak-checkbox.best-streak:checked {
+  background-color: var(--warning);
+  border-color: var(--warning);
+}
+
+.streak-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.habit-tag-section {
+  margin-bottom: 1rem;
+}
+
+.habit-tag-select {
   width: 100%;
   padding: 0.5rem;
   background: var(--bg);
-  border: 1px dashed var(--muted);
+  border: 1px solid var(--border);
   border-radius: 6px;
-  color: var(--muted);
-  cursor: pointer;
+  color: var(--text);
   font-size: 0.85rem;
-  transition: background 0.2s, color 0.2s;
+  outline: none;
+  cursor: pointer;
 }
 
-.add-habit-item-btn:hover {
-  background: rgba(255, 255, 255, 0.05);
+.habit-tag-select option {
+  background: var(--card);
   color: var(--text);
+}
+
+.habit-xp {
+  text-align: right;
+}
+
+.xp-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  background: var(--accent);
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: white;
+}
+
+/* Old styles - keeping for backwards compatibility but hidden */
+.habit-section {
+  display: none;
+}
+
+.habit-header {
+  display: none;
+}
+
+.habit-title-input {
+  display: none;
+}
+
+.section-delete-btn {
+  display: none;
+}
+
+.habit-items-list {
+  display: none;
+}
+
+.habit-item {
+  display: none;
+}
+
+.habit-checkbox {
+  display: none;
+}
+
+.habit-text {
+  display: none;
+}
+
+.add-habit-item-btn {
+  display: none;
 }
 
 /* Habits Sidebar */

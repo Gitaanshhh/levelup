@@ -194,29 +194,69 @@ function initializeDashboard() {
 }
 
 // Quest Management
-function loadQuests() {
-    const questList = document.getElementById('dailyQuestList');
-    if (!questList) return; // nothing to render on this page
-    const quests = window.dataManager.getTodaysTasks();
-
-    questList.innerHTML = quests.length > 0 ? quests.map(quest => `
-        <div class="quest-item ${quest.completed ? 'completed' : ''}" data-id="${quest.id}">
-            <div class="quest-checkbox ${quest.completed ? 'checked' : ''}" 
-                 data-id="${quest.id}">
-            </div>
-            <div class="quest-info">
-                <div class="quest-title">${quest.title}</div>
-                <div class="quest-difficulty">${quest.difficulty}</div>
-            </div>
-            <div class="quest-xp">+${calculateXP(quest.difficulty)} XP</div>
-        </div>
-    `).join('') : '<div class="empty-state">No quests for today</div>';
-
-    updateQuestProgress();
+// Get today's date in IST timezone
+function getTodayIST() {
+    const now = new Date();
+    const istOffset = 5.5 * 60 * 60 * 1000; // IST is UTC+5:30
+    const istDate = new Date(now.getTime() + istOffset);
+    return istDate.toISOString().split('T')[0]; // Returns YYYY-MM-DD
 }
 
-function updateQuestProgress() {
-    const quests = window.dataManager.getTodaysTasks();
+async function loadQuests() {
+    const questList = document.getElementById('dailyQuestList');
+    if (!questList) {
+        console.error('dailyQuestList element not found');
+        return;
+    }
+    
+    try {
+        console.log('Loading quests...');
+        const response = await window.api.getTasks();
+        console.log('Tasks API response:', response);
+        const allTasks = response.tasks || [];
+        console.log('All tasks:', allTasks.length);
+        const today = getTodayIST();
+        console.log('Today IST:', today);
+        
+        // Filter for daily tasks only
+        const dailyTasks = allTasks.filter(taskCollection => 
+            taskCollection.Category === 'daily'
+        );
+        console.log('Daily tasks:', dailyTasks.length);
+        
+        // Flatten to individual tasks
+        const quests = dailyTasks.flatMap(collection => 
+            (collection.Items || []).map(item => ({
+                id: `${collection.id}-${item.Text}`,
+                title: item.Text,
+                completed: item.Completed || false,
+                difficulty: item.Priority || 5
+            }))
+        ).filter(quest => quest.title);
+        
+        console.log('Filtered quests:', quests.length);
+
+        questList.innerHTML = quests.length > 0 ? quests.map(quest => `
+            <div class="quest-item ${quest.completed ? 'completed' : ''}" data-id="${quest.id}">
+                <div class="quest-checkbox ${quest.completed ? 'checked' : ''}" 
+                     data-id="${quest.id}">
+                </div>
+                <div class="quest-info">
+                    <div class="quest-title">${quest.title}</div>
+                    <div class="quest-difficulty">Priority: ${quest.difficulty}</div>
+                </div>
+                <div class="quest-xp">+${calculateXP(quest.difficulty)} XP</div>
+            </div>
+        `).join('') : '<div class="empty-state">No daily tasks found. Add a task with category "daily" from Tasks page.</div>';
+
+        updateQuestProgress(quests);
+    } catch (error) {
+        console.error('Failed to load quests:', error);
+        questList.innerHTML = '<div class="empty-state">Failed to load quests</div>';
+    }
+}
+
+function updateQuestProgress(quests = []) {
     const completed = quests.filter(q => q.completed).length;
     const total = quests.length;
     const progressBarWrap = document.getElementById('questProgressBar');
@@ -269,21 +309,52 @@ function toggleQuest(checkbox) {
 }
 
 // Goals Management
-function loadGoals() {
+async function loadGoals() {
     const goalsGrid = document.getElementById('goalsGrid');
-    if (!goalsGrid) return;
-    const goals = window.dataManager.getActiveGoals();
+    if (!goalsGrid) {
+        console.error('goalsGrid element not found');
+        return;
+    }
+    
+    try {
+        console.log('Loading goals...');
+        const response = await window.api.getGoals();
+        console.log('Goals API response:', response);
+        const allGoals = response.goals || [];
+        console.log('All goals:', allGoals.length);
+        const today = getTodayIST();
+        console.log('Today IST:', today);
+        
+        // Filter goals with items that have today's deadline
+        const todaysGoals = allGoals.filter(goal => 
+            (goal.Items || []).some(item => item.Deadline === today)
+        ).map(goal => ({
+            id: goal.id,
+            title: goal.Title || 'Untitled Goal',
+            items: (goal.Items || []).filter(item => item.Deadline === today),
+            category: goal.Category
+        }));
+        
+        console.log('Today\'s goals:', todaysGoals.length);
 
-    goalsGrid.innerHTML = goals.length > 0 ? goals.map(goal => `
-        <div class="goal-card" data-id="${goal.id}">
-            <h3>${goal.title}</h3>
-            <p>${goal.description}</p>
-            <div class="goal-progress">
-                <div class="progress-bar" style="width: ${goal.progress}%"></div>
+        goalsGrid.innerHTML = todaysGoals.length > 0 ? todaysGoals.map(goal => `
+            <div class="goal-card" data-id="${goal.id}">
+                <h3>${goal.title}</h3>
+                <div class="goal-items">
+                    ${goal.items.map(item => `
+                        <div class="goal-item-dash">
+                            <input type="checkbox" ${item.Completed ? 'checked' : ''} />
+                            <span>${item.Text}</span>
+                        </div>
+                    `).join('')}
+                </div>
+                <span class="goal-category">${goal.category}</span>
             </div>
-            <span class="goal-status">${getStatusLabel(goal.progress)}</span>
-        </div>
-    `).join('') : '<div class="empty-state">No active goals</div>';
+        `).join('') : '<div class="empty-state">No goals due today. Add goals with deadline from Goals page.</div>';
+    } catch (error) {
+        console.error('Failed to load goals:', error);
+        goalsGrid.innerHTML = '<div class="empty-state">Failed to load goals</div>';
+    }
 }
 
 function showGoalDetails(goalId) {
@@ -295,52 +366,68 @@ function showGoalDetails(goalId) {
 }
 
 // Habits Management
-function loadHabits() {
+async function loadHabits() {
     const habitsGrid = document.getElementById('habitsGrid');
-    if (!habitsGrid) return;
-    const habits = window.dataManager.getDailyHabits();
-
-    habitsGrid.innerHTML = habits.length > 0 ? habits.map(habit => `
-        <div class="habit-icon" data-id="${habit.id}">
-            <span class="habit-emoji">${habit.icon}</span>
-            <div class="habit-progress" style="--progress: ${habit.progress}%"></div>
-            <span class="habit-name">${habit.title}</span>
-            <span class="habit-target">${habit.progress}/${habit.daily_target}</span>
-        </div>
-    `).join('') : '<div class="empty-state">No habits tracked</div>';
-
-    // Add click handlers
-    habitsGrid.querySelectorAll('.habit-icon').forEach(habit => {
-        habit.addEventListener('click', () => toggleHabit(habit));
-    });
-}
-
-function toggleHabit(habitElement) {
-    const habitId = parseInt(habitElement.dataset.id);
-    const habit = window.dataManager.getHabit(habitId);
-    if (!habit) return;
+    if (!habitsGrid) {
+        console.error('habitsGrid element not found');
+        return;
+    }
     
-    // Calculate new progress
-    const progressIncrement = 100 / habit.daily_target;
-    const newProgress = Math.min(100, habit.progress + progressIncrement);
-    
-    // Update data
-    window.dataManager.updateHabitProgress(habitId, newProgress).then(() => {
-        // Update UI
-        const progressElement = habitElement.querySelector('.habit-progress');
-        const targetElement = habitElement.querySelector('.habit-target');
-        
-        progressElement.style.setProperty('--progress', `${newProgress}%`);
-        targetElement.textContent = `${Math.round(newProgress)}/${habit.daily_target}`;
-        
-        // Show completion animation if 100%
-        if (newProgress >= 100) {
-            showHabitCompletionAnimation(habitElement);
-        }
-    }).catch(error => {
-        console.error('Error updating habit:', error);
-        showNotification('Failed to update habit', 'error');
-    });
+    try {
+        console.log('Loading habits...');
+        const response = await window.api.getHabits();
+        console.log('Habits API response:', response);
+        const habits = response.habits || [];
+        console.log('Habits count:', habits.length);
+
+        habitsGrid.innerHTML = habits.length > 0 ? habits.map(habit => `
+            <div class="habit-item-dash" data-id="${habit.id}">
+                <input type="checkbox" 
+                       class="habit-checkbox-dash" 
+                       ${habit.Completed ? 'checked' : ''} 
+                       data-id="${habit.id}" />
+                <span class="habit-name-dash">${habit.Title || 'Untitled Habit'}</span>
+                <span class="habit-streak-dash">🔥 ${habit.CurrentStreak || 0}</span>
+            </div>
+        `).join('') : '<div class="empty-state">No habits yet. Add habits from Habits page.</div>';
+
+        // Add click handlers for checkboxes
+        habitsGrid.querySelectorAll('.habit-checkbox-dash').forEach(checkbox => {
+            checkbox.addEventListener('change', async (e) => {
+                const habitId = e.target.dataset.id;
+                const habit = habits.find(h => h.id === habitId);
+                if (!habit) return;
+                
+                const newCompleted = e.target.checked;
+                let newCurrentStreak = habit.CurrentStreak || 0;
+                let newBestStreak = habit.BestStreak || 0;
+
+                if (newCompleted) {
+                    newCurrentStreak += 1;
+                    if (newCurrentStreak > newBestStreak) {
+                        newBestStreak = newCurrentStreak;
+                    }
+                } else {
+                    newCurrentStreak = Math.max(0, newCurrentStreak - 1);
+                }
+
+                try {
+                    await window.api.updateHabit(habitId, {
+                        Completed: newCompleted,
+                        CurrentStreak: newCurrentStreak,
+                        BestStreak: newBestStreak
+                    });
+                    loadHabits(); // Reload to show updated streak
+                } catch (error) {
+                    console.error('Failed to update habit:', error);
+                    e.target.checked = !newCompleted; // Revert checkbox
+                }
+            });
+        });
+    } catch (error) {
+        console.error('Failed to load habits:', error);
+        habitsGrid.innerHTML = '<div class="empty-state">Failed to load habits</div>';
+    }
 }
 
 // Achievements Management

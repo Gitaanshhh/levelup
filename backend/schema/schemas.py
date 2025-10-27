@@ -1,16 +1,21 @@
-"""
+﻿"""
 Serialization functions to convert database documents to API response format.
 """
 
 def individual_serial(task) -> dict:
 	"""
-	Converts a single task document to API response format.
+	Converts a single task/goal/habit document to API response format.
 	"""
 	return {
-		"id": str(task["_id"]),
-		"Title": str(task.get("Title", "")),
-		"Category": str(task.get("Category", "daily")),
-		"Items": task.get("Items", [])
+	"id": str(task["_id"]),
+	"Title": str(task.get("Title", "")),
+	"Tag": str(task.get("Tag", task.get("Category", ""))),
+	"Category": str(task.get("Category", "")),
+	"Items": task.get("Items", []),
+	"Completed": task.get("Completed", False),
+	"CurrentStreak": task.get("CurrentStreak", 0),
+	"BestStreak": task.get("BestStreak", 0),
+	"Color": task.get("Color", "#9B8DC7")
 	}
 
 

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Level Up - Gamified habit and quest tracker">
+    <title>Sign Up - Level Up</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/login.css">
+  </head>
+  <body>
+    <nav class="floating-navbar">
+      <div class="navbar-brand">
+        <span class="navbar-title">Level Up</span>
+      </div>
+      <div class="navbar-links">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <span class="icon">🌙</span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="login-container">
+      <div class="login-card">
+        <div class="login-header">
+          <h1 class="login-title">Create Account</h1>
+          <p class="login-subtitle">Start your journey to level up</p>
+        </div>
+
+        <div class="error-message" id="errorMessage">
+          Something went wrong. Please try again.
+        </div>
+
+        <div class="success-message" id="successMessage">
+          Account created successfully! Redirecting...
+        </div>
+
+        <form class="login-form" id="signupForm">
+          <div class="form-group">
+            <label for="name" class="form-label">Full Name</label>
+            <input 
+              type="text" 
+              id="name" 
+              class="form-input" 
+              placeholder="Enter your full name"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="username" class="form-label">Username</label>
+            <input 
+              type="text" 
+              id="username" 
+              class="form-input" 
+              placeholder="Choose a username"
+              required
+              minlength="3"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="email" class="form-label">Email</label>
+            <input 
+              type="email" 
+              id="email" 
+              class="form-input" 
+              placeholder="Enter your email"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="password" class="form-label">Password</label>
+            <input 
+              type="password" 
+              id="password" 
+              class="form-input" 
+              placeholder="Create a password"
+              required
+              minlength="6"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword" class="form-label">Confirm Password</label>
+            <input 
+              type="password" 
+              id="confirmPassword" 
+              class="form-input" 
+              placeholder="Confirm your password"
+              required
+              minlength="6"
+            >
+          </div>
+
+          <button type="submit" class="login-button">
+            Create Account
+          </button>
+        </form>
+
+        <div class="login-footer">
+          <p>Already have an account? <a href="login.html">Sign in</a></p>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/theme.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/signup.js"></script>
+  </body>
+</html>

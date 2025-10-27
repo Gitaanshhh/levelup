@@ -7,6 +7,7 @@ from routes.route import router as tasks_router
 from routes.goals_route import router as goals_router
 from routes.habits_route import router as habits_router
 from routes.reset_route import router as reset_router
+from routes.auth_route import router as auth_router
 from scheduler import start_scheduler, stop_scheduler
 from contextlib import asynccontextmanager
 
@@ -51,6 +52,7 @@ app.include_router(tasks_router, prefix="/tasks", tags=["tasks"])
 app.include_router(goals_router, prefix="/goals", tags=["goals"])
 app.include_router(habits_router, prefix="/habits", tags=["habits"])
 app.include_router(reset_router, prefix="/api", tags=["reset"])
+app.include_router(auth_router, prefix="/auth", tags=["auth"])
 
 
 @app.get("/")
@@ -58,5 +60,5 @@ async def root():
 	"""Simple root endpoint to verify the server is up and document available prefixes."""
 	return {
 		"ok": True,
-		"message": "API running. Available prefixes: /tasks, /goals, /habits, /api"
+		"message": "API running. Available prefixes: /tasks, /goals, /habits, /api, /auth"
 	}

@@ -1,5 +1,5 @@
 /**
- * Habits Page - Simple checklist-based habit tracking
+ * Habits Page - Individual habit cards with streak tracking
  */
 
 class HabitsPageManager {
@@ -29,7 +29,7 @@ class HabitsPageManager {
             const response = await window.api.getHabits();
             const habits = response.habits || [];
             this.renderHabits(habits);
-            this.updateStreak(habits);
+            this.updateOverallStreak(habits);
         } catch (error) {
             console.error('Failed to load habits:', error);
             this.habitsList.innerHTML = '<div class="empty-state">Failed to load habits. Make sure backend is running.</div>';
@@ -38,12 +38,16 @@ class HabitsPageManager {
 
     async createHabit() {
         try {
+            const colors = ['#9B8DC7', '#E8B86D', '#7CA982', '#6B9AC4'];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            
             const newHabit = {
                 Title: 'New Habit',
-                Category: 'daily',
-                Items: [
-                    { Text: '', Completed: false, Frequency: 1 }
-                ]
+                Tag: 'health',
+                Completed: false,
+                CurrentStreak: 0,
+                BestStreak: 0,
+                Color: randomColor
             };
             
             await window.api.createHabit(newHabit);
@@ -63,114 +67,138 @@ class HabitsPageManager {
         }
         
         habits.forEach(habit => {
-            const section = this.createHabitSection(habit);
-            this.habitsList.appendChild(section);
+            const card = this.createHabitCard(habit);
+            this.habitsList.appendChild(card);
         });
     }
 
-    createHabitSection(habit) {
-        const section = document.createElement('div');
-        section.className = 'habit-section';
-        section.setAttribute('data-id', habit.id);
+    createHabitCard(habit) {
+        const card = document.createElement('div');
+        card.className = 'habit-card';
+        card.setAttribute('data-id', habit.id);
         
-        const itemsHtml = (habit.Items || []).map((item, idx) => `
-            <div class="habit-item">
-                <input type="checkbox" class="habit-checkbox" data-index="${idx}" ${item.Completed ? 'checked' : ''}/>
-                <input type="text" class="habit-text" data-index="${idx}" value="${item.Text || ''}" placeholder="Habit description..."/>
-                <button class="item-delete-btn" data-index="${idx}">×</button>
-            </div>
-        `).join('');
+        // Create checkboxes for streak visualization
+        const currentStreakBoxes = Array(7).fill(0).map((_, i) => 
+            i < habit.CurrentStreak ? '✓' : ''
+        ).join(' ');
         
-        section.innerHTML = `
-            <div class="habit-header">
-                <input type="text" class="habit-title-input" value="${habit.Title || 'Untitled'}" placeholder="Habit Title"/>
-                <button class="section-delete-btn" title="Delete Section">×</button>
+        const bestStreakBoxes = Array(7).fill(0).map((_, i) => 
+            i < habit.BestStreak ? '✓' : ''
+        ).join(' ');
+        
+        card.innerHTML = `
+            <div class="habit-card-header">
+                <input type="text" class="habit-title" value="${habit.Title || 'Untitled'}" placeholder="Habit name..."/>
+                <button class="habit-delete-btn" title="Delete">×</button>
             </div>
-            <div class="habit-items-list">
-                ${itemsHtml}
+            <div class="habit-progress">
+                <span class="progress-text">Progress: 65%</span>
             </div>
-            <button class="add-habit-item-btn">+ Add habit</button>
+            <div class="habit-streak-section">
+                <div class="streak-row">
+                    <div class="streak-checkboxes">
+                        ${[0,1,2,3,4,5,6].map(i => `
+                            <input type="checkbox" class="streak-checkbox" ${i < habit.CurrentStreak ? 'checked' : ''} disabled/>
+                        `).join('')}
+                    </div>
+                    <span class="streak-label">Current Streak: ${habit.CurrentStreak}</span>
+                </div>
+                <div class="streak-row">
+                    <div class="streak-checkboxes">
+                        ${[0,1,2,3,4,5,6].map(i => `
+                            <input type="checkbox" class="streak-checkbox best-streak" ${i < habit.BestStreak ? 'checked' : ''} disabled/>
+                        `).join('')}
+                    </div>
+                    <span class="streak-label">Best Streak: ${habit.BestStreak}</span>
+                </div>
+            </div>
+            <div class="habit-tag-section">
+                <select class="habit-tag-select">
+                    <option value="health" ${habit.Tag === 'health' ? 'selected' : ''}>Health</option>
+                    <option value="fitness" ${habit.Tag === 'fitness' ? 'selected' : ''}>Fitness</option>
+                    <option value="mindfulness" ${habit.Tag === 'mindfulness' ? 'selected' : ''}>Mindfulness</option>
+                    <option value="learning" ${habit.Tag === 'learning' ? 'selected' : ''}>Learning</option>
+                    <option value="productivity" ${habit.Tag === 'productivity' ? 'selected' : ''}>Productivity</option>
+                    <option value="finance" ${habit.Tag === 'finance' ? 'selected' : ''}>Finance</option>
+                </select>
+            </div>
+            <div class="habit-xp">
+                <span class="xp-badge">+50 EXP</span>
+            </div>
         `;
 
-        this.attachHabitListeners(section, habit);
-        return section;
+        this.attachHabitCardListeners(card, habit);
+        return card;
     }
 
-    attachHabitListeners(section, habit) {
-        const titleInput = section.querySelector('.habit-title-input');
-        const checkboxes = section.querySelectorAll('.habit-checkbox');
-        const textInputs = section.querySelectorAll('.habit-text');
-        const deleteItemBtns = section.querySelectorAll('.item-delete-btn');
-        const addItemBtn = section.querySelector('.add-habit-item-btn');
-        const sectionDeleteBtn = section.querySelector('.section-delete-btn');
+    attachHabitCardListeners(card, habit) {
+        const titleInput = card.querySelector('.habit-title');
+        const tagSelect = card.querySelector('.habit-tag-select');
+        const deleteBtn = card.querySelector('.habit-delete-btn');
 
+        let titleTimeout;
         titleInput.addEventListener('input', (e) => {
-            this.updateHabit(habit.id, { Title: e.target.value });
+            clearTimeout(titleTimeout);
+            titleTimeout = setTimeout(() => {
+                this.updateHabit(habit.id, { Title: e.target.value });
+            }, 500);
         });
 
-        checkboxes.forEach(checkbox => {
-            checkbox.addEventListener('change', (e) => {
-                const index = parseInt(e.target.dataset.index);
-                habit.Items[index].Completed = e.target.checked;
-                this.updateHabit(habit.id, { Items: habit.Items });
-            });
+        tagSelect.addEventListener('change', (e) => {
+            this.updateHabit(habit.id, { Tag: e.target.value });
         });
 
-        textInputs.forEach(input => {
-            let timeout;
-            input.addEventListener('input', (e) => {
-                clearTimeout(timeout);
-                timeout = setTimeout(() => {
-                    const index = parseInt(e.target.dataset.index);
-                    habit.Items[index].Text = e.target.value;
-                    this.updateHabit(habit.id, { Items: habit.Items });
-                }, 500);
-            });
-        });
-
-        deleteItemBtns.forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const index = parseInt(e.target.dataset.index);
-                habit.Items.splice(index, 1);
-                this.updateHabit(habit.id, { Items: habit.Items });
-            });
-        });
-
-        addItemBtn.addEventListener('click', () => {
-            habit.Items.push({ Text: '', Completed: false, Frequency: 1 });
-            this.updateHabit(habit.id, { Items: habit.Items });
-        });
-
-        sectionDeleteBtn.addEventListener('click', () => {
-            if (confirm('Delete this habit section?')) {
+        deleteBtn.addEventListener('click', () => {
+            if (confirm('Delete this habit?')) {
                 this.deleteHabit(habit.id);
             }
         });
-    }
 
-    updateStreak(habits) {
-        // Calculate streak based on completed habits
-        let streak = 0;
-        habits.forEach(habit => {
-            if (habit.Items) {
-                const completedCount = habit.Items.filter(item => item.Completed).length;
-                streak += completedCount;
+        // Make card clickable to toggle completion
+        card.addEventListener('click', (e) => {
+            // Don't toggle if clicking on input, select, or button
+            if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT' && e.target.tagName !== 'BUTTON') {
+                this.toggleHabitCompletion(habit);
             }
         });
+    }
+
+    async toggleHabitCompletion(habit) {
+        const newCompleted = !habit.Completed;
+        let newCurrentStreak = habit.CurrentStreak;
+        let newBestStreak = habit.BestStreak;
+
+        if (newCompleted) {
+            newCurrentStreak = habit.CurrentStreak + 1;
+            if (newCurrentStreak > habit.BestStreak) {
+                newBestStreak = newCurrentStreak;
+            }
+        } else {
+            newCurrentStreak = Math.max(0, habit.CurrentStreak - 1);
+        }
+
+        await this.updateHabit(habit.id, {
+            Completed: newCompleted,
+            CurrentStreak: newCurrentStreak,
+            BestStreak: newBestStreak
+        });
+    }
+
+    updateOverallStreak(habits) {
+        // Calculate overall streak from all habits
+        const totalStreak = habits.reduce((sum, habit) => sum + habit.CurrentStreak, 0);
         
         if (this.currentStreak) {
-            this.currentStreak.textContent = `${streak} Days`;
+            this.currentStreak.textContent = `${totalStreak} Days`;
         }
     }
 
     generateCalendar() {
         if (!this.habitCalendar) return;
         
-        const calendar = [];
         const today = new Date();
         const daysToShow = 35; // 5 weeks
         
-        // Generate calendar grid
         let html = '<div class="calendar-grid">';
         html += '<div class="calendar-header">';
         ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(day => {
@@ -183,7 +211,7 @@ class HabitsPageManager {
             const date = new Date(today);
             date.setDate(date.getDate() - i);
             const dayNum = date.getDate();
-            const isActive = Math.random() > 0.5; // Mock data - replace with actual
+            const isActive = Math.random() > 0.5; // Mock data - replace with actual habit completion data
             
             html += `<div class="calendar-day ${isActive ? 'active' : ''}">${dayNum}</div>`;
         }

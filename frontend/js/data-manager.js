@@ -212,8 +212,13 @@ class DataManager {
             level: 85,
             currentXp: 850000,
             maxXp: 920000,
-            streak: 15
+            streak: 15,
+            current_streak: 15
         };
+    }
+
+    getUserStats() {
+        return this.stats;
     }
 
     saveUserStats() {
