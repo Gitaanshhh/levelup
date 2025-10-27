@@ -81,41 +81,24 @@
         </section>
       </main>
 
-      <!-- Floating Action Button -->
-      <button class="fab" id="addButton" aria-label="Add new item">+</button>
-
-      <!-- Add Item Modal -->
-      <div class="modal" id="addModal">
-        <div class="modal-content">
-          <span class="close-button">&times;</span>
-          <h2>Add New Item</h2>
-          <form id="addItemForm">
-            <div class="form-group">
-              <label for="itemType">Type:</label>
-              <select id="itemType" name="type" required>
-                <option value="task">Task</option>
-                <option value="goal">Goal</option>
-                <option value="habit">Habit</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="itemTitle">Title:</label>
-              <input type="text" id="itemTitle" name="title" required>
-            </div>
-            <div class="form-group">
-              <label for="itemDescription">Description:</label>
-              <textarea id="itemDescription" name="description"></textarea>
-            </div>
-            <div class="form-group">
-              <label for="itemDifficulty">Difficulty:</label>
-              <select id="itemDifficulty" name="difficulty">
-                <option value="easy">Easy</option>
-                <option value="medium">Medium</option>
-                <option value="hard">Hard</option>
-              </select>
-            </div>
-            <button type="submit" class="btn-primary">Add Item</button>
-          </form>
+      <!-- Animated Add Button with Dropdown -->
+      <div class="add-button-container">
+        <button class="fab" id="addButton" aria-label="Add new item">
+          <span class="fab-icon">+</span>
+        </button>
+        <div class="add-dropdown" id="addDropdown">
+          <a href="add-task.html" class="dropdown-item">
+            <span class="dropdown-icon">⚔️</span>
+            <span class="dropdown-text">Add Quest</span>
+          </a>
+          <a href="add-habit.html" class="dropdown-item">
+            <span class="dropdown-icon">🔄</span>
+            <span class="dropdown-text">Add Habit</span>
+          </a>
+          <a href="add-goal.html" class="dropdown-item">
+            <span class="dropdown-icon">🎯</span>
+            <span class="dropdown-text">Add Goal</span>
+          </a>
         </div>
       </div>
     </div>
@@ -123,6 +106,7 @@
   <script src="js/theme.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/appDb.js"></script>
+  <script src="js/dropdown.js"></script>
   <script src="js/home.js"></script>
   </body>
 </html>

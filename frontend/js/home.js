@@ -1,13 +1,47 @@
 // appDb will be assigned when the DOM is ready. Prefer the singleton created by appDb script.
 let appDb;
 
+// Debug logging utility
+function debugLog(message, data = null) {
+    const timestamp = new Date().toLocaleTimeString();
+    const logMessage = `[${timestamp}] ${message}`;
+    console.log(logMessage, data || '');
+    
+    // Show debug log in UI if enabled
+    if (window.DEBUG_ENABLED) {
+        showDebugLog(logMessage);
+    }
+}
+
+// Debug log display
+function showDebugLog(message) {
+    let debugElement = document.getElementById('debug-log');
+    if (!debugElement) {
+        debugElement = document.createElement('div');
+        debugElement.id = 'debug-log';
+        debugElement.className = 'debug-log';
+        document.body.appendChild(debugElement);
+    }
+    
+    debugElement.innerHTML += message + '<br>';
+    debugElement.scrollTop = debugElement.scrollHeight;
+    debugElement.classList.add('show');
+    
+    // Auto-hide after 5 seconds
+    setTimeout(() => {
+        debugElement.classList.remove('show');
+    }, 5000);
+}
+
 // Dashboard Initialization
 document.addEventListener('DOMContentLoaded', () => {
+    debugLog('DOM loaded, initializing dashboard');
+    
     // Prefer existing manager created by appDb.js; create one if missing
     appDb = window.notesManager || (window.notesManager = new NotesManager());
+    debugLog('AppDb initialized', appDb ? 'success' : 'failed');
 
     initializeDashboard();
-    initializeModal();
     loadQuests();
     loadGoals();
     loadHabits();
@@ -23,121 +57,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Ensure add button visibility on load
     updateAddButtonVisibility();
+    
+    debugLog('Dashboard initialization completed');
 });
 
-// Modal Management
-function initializeModal() {
-    const modal = document.getElementById('addModal');
-    const addButton = document.getElementById('addButton');
-    const closeButton = document.querySelector('.close-button');
-    const itemTypeSelect = document.getElementById('itemType');
-    const addItemForm = document.getElementById('addItemForm');
+// Enable debug mode
+window.DEBUG_ENABLED = true;
 
-    // If there is no add button or modal on this page, skip modal setup
-    if (!addButton || !modal || !addItemForm || !itemTypeSelect) {
-        // Still update visibility in case button exists elsewhere
-        updateAddButtonVisibility();
+// Add Button Management
+function initializeAddButton() {
+    const addButton = document.getElementById('addButton');
+    
+    // If there is no add button on this page, skip setup
+    if (!addButton) {
         return;
     }
-
-    // Show modal when FAB is clicked
-    addButton.addEventListener('click', () => {
-        modal.style.display = 'block';
-        document.body.classList.add('modal-open');
-    });
-
-    // Close modal when close button is clicked
-    if (closeButton) {
-        closeButton.addEventListener('click', () => {
-            modal.style.display = 'none';
-            document.body.classList.remove('modal-open');
-            addItemForm.reset();
-        });
-    }
-
-    // Close modal when clicking outside
-    window.addEventListener('click', (event) => {
-        if (event.target === modal) {
-            modal.style.display = 'none';
-            document.body.classList.remove('modal-open');
-            addItemForm.reset();
-        }
-    });
-
-    // Show/hide fields based on item type
-    itemTypeSelect.addEventListener('change', () => {
-        const type = itemTypeSelect.value;
-        const deadlineGroup = document.getElementById('deadlineGroup');
-        const habitFreq = document.getElementById('habitFrequencyGroup');
-        if (deadlineGroup) deadlineGroup.style.display = (type === 'task' || type === 'goal') ? 'block' : 'none';
-        if (habitFreq) habitFreq.style.display = type === 'habit' ? 'block' : 'none';
-    });
-
-    // Handle form submission
-    addItemForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-
-        const formData = {
-            type: itemTypeSelect.value,
-            title: document.getElementById('itemTitle')?.value || '',
-            description: document.getElementById('itemDescription')?.value || '',
-            difficulty: document.getElementById('itemDifficulty')?.value || 'easy',
-            deadline: document.getElementById('itemDeadline')?.value || null,
-            frequency: document.getElementById('itemFrequency')?.value || '1'
-        };
-
-        try {
-            let result;
-            switch(formData.type) {
-                case 'task':
-                    result = await appDb.addTask({
-                        title: formData.title,
-                        description: formData.description,
-                        difficulty: formData.difficulty,
-                        deadline: formData.deadline,
-                        completed: false
-                    });
-                    await loadQuests();
-                    break;
-
-                case 'goal':
-                    result = await appDb.addGoal({
-                        title: formData.title,
-                        description: formData.description,
-                        difficulty: formData.difficulty,
-                        deadline: formData.deadline,
-                        progress: 0
-                    });
-                    await loadGoals();
-                    break;
-
-                case 'habit':
-                    result = await appDb.addHabit({
-                        title: formData.title,
-                        description: formData.description,
-                        difficulty: formData.difficulty,
-                        daily_target: parseInt(formData.frequency) || 1,
-                        progress: 0
-                    });
-                    await loadHabits();
-                    break;
-            }
-
-            // Show success notification
-            showNotification('Item added successfully!', 'success');
-
-            // Close and reset modal
-            modal.style.display = 'none';
-            document.body.classList.remove('modal-open');
-            addItemForm.reset();
-            updateAddButtonVisibility();
-
-        } catch (error) {
-            console.error('Error adding item:', error);
-            showNotification('Failed to add item. Please try again.', 'error');
-        }
-    });
-
+    
     // Ensure visibility initially
     updateAddButtonVisibility();
 }
@@ -145,17 +80,24 @@ function initializeModal() {
 // Show the add FAB only where it makes sense (tasks/goals/habits pages)
 function updateAddButtonVisibility() {
     const addButton = document.getElementById('addButton');
-    if (!addButton) return;
+    if (!addButton) {
+        debugLog('Add button not found, skipping visibility update');
+        return;
+    }
 
     const hasTasks = !!document.getElementById('dailyQuestList');
     const hasGoals = !!document.getElementById('goalsGrid');
     const hasHabits = !!document.getElementById('habitsGrid');
 
+    debugLog('Checking add button visibility', { hasTasks, hasGoals, hasHabits });
+
     // Show button if any of the three sections exist on the page
     if (hasTasks || hasGoals || hasHabits) {
         addButton.style.display = '';
+        debugLog('Add button shown');
     } else {
         addButton.style.display = 'none';
+        debugLog('Add button hidden');
     }
 }
 

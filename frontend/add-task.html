@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Add New Quest - Level Up">
+    <title>Add Quest - Level Up</title>
+    <link rel="stylesheet" href="css/styles.css">
+  </head>
+  <body>
+    <div class="background-design">
+      <div class="bg-gradient"></div>
+      <div class="bg-shape"></div>
+    </div>
+    <div class="container">
+      <!-- Floating Navbar -->
+      <nav class="floating-navbar">
+        <div class="navbar-brand">
+          <span class="navbar-title">Level Up</span>
+        </div>
+        <div class="navbar-links">
+          <a href="home.html" class="tab-btn">Dashboard</a>
+          <a href="tasks.html" class="tab-btn">Tasks</a>
+          <a href="goals.html" class="tab-btn">Goals</a>
+          <a href="habits.html" class="tab-btn">Habits</a>
+          <a href="profile.html" class="tab-btn">Profile</a>
+          <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+            <span class="icon">🌙</span>
+          </button>
+        </div>
+      </nav>
+
+      <header class="header modern-header">
+        <h1 class="title">Add New Quest</h1>
+        <p class="subtitle">Create a new quest to level up your skills</p>
+      </header>
+
+      <main class="main-content">
+        <div class="add-form-container">
+          <div class="add-form-card">
+            <div class="form-header">
+              <h2>Quest Details</h2>
+              <p>Fill out the details for your new quest</p>
+            </div>
+            
+            <form id="addTaskForm" class="add-form">
+              <div class="form-group">
+                <label for="taskTitle">Quest Title *</label>
+                <input type="text" id="taskTitle" name="title" required placeholder="Enter quest title">
+              </div>
+              
+              <div class="form-group">
+                <label for="taskDescription">Description</label>
+                <textarea id="taskDescription" name="description" placeholder="Describe your quest..."></textarea>
+              </div>
+              
+              <div class="form-group">
+                <label for="taskDifficulty">Difficulty *</label>
+                <select id="taskDifficulty" name="difficulty" required>
+                  <option value="">Select difficulty</option>
+                  <option value="easy">Easy (10 XP)</option>
+                  <option value="medium">Medium (25 XP)</option>
+                  <option value="hard">Hard (50 XP)</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="taskDeadline">Deadline</label>
+                <input type="date" id="taskDeadline" name="deadline">
+              </div>
+              
+              <div class="form-actions">
+                <button type="button" class="btn-secondary" onclick="window.history.back()">Cancel</button>
+                <button type="submit" class="btn-primary">Create Quest</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="js/theme.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/appDb.js"></script>
+    <script src="js/add-task.js"></script>
+  </body>
+</html>

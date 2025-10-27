@@ -53,6 +53,38 @@ class NotesManager {
         });
     }
 
+    // Ensure arrays are properly initialized
+    ensureArraysInitialized() {
+        console.log('ensureArraysInitialized called');
+        console.log('this.tasks before:', this.tasks, 'IsArray:', Array.isArray(this.tasks));
+        console.log('this.goals before:', this.goals, 'IsArray:', Array.isArray(this.goals));
+        console.log('this.habits before:', this.habits, 'IsArray:', Array.isArray(this.habits));
+        console.log('this.achievements before:', this.achievements, 'IsArray:', Array.isArray(this.achievements));
+        
+        if (!Array.isArray(this.tasks)) {
+            console.log('Initializing this.tasks as array');
+            this.tasks = [];
+        }
+        if (!Array.isArray(this.goals)) {
+            console.log('Initializing this.goals as array');
+            this.goals = [];
+        }
+        if (!Array.isArray(this.habits)) {
+            console.log('Initializing this.habits as array');
+            this.habits = [];
+        }
+        if (!Array.isArray(this.achievements)) {
+            console.log('Initializing this.achievements as array');
+            this.achievements = [];
+        }
+        
+        console.log('After initialization:');
+        console.log('this.tasks after:', this.tasks, 'IsArray:', Array.isArray(this.tasks));
+        console.log('this.goals after:', this.goals, 'IsArray:', Array.isArray(this.goals));
+        console.log('this.habits after:', this.habits, 'IsArray:', Array.isArray(this.habits));
+        console.log('this.achievements after:', this.achievements, 'IsArray:', Array.isArray(this.achievements));
+    }
+
     refreshDashboard() {
         // Call the dashboard update functions
         if (typeof updateQuestProgress === 'function') updateQuestProgress();
@@ -187,21 +219,34 @@ class NotesManager {
     // Data management methods
     async loadAllData() {
         try {
+            console.log('loadAllData called');
+            this.ensureArraysInitialized();
+            
             const tasksResponse = await fetch(`${API_BASE_URL}/tasks/`).catch(() => null);
             if (tasksResponse && tasksResponse.ok) {
-                this.tasks = await tasksResponse.json();
+                const tasksData = await tasksResponse.json();
+                const newTasks = Array.isArray(tasksData) ? tasksData : (tasksData.tasks || []);
+                console.log('Loading tasks data:', newTasks);
+                this.tasks = newTasks;
             }
 
             const goalsResponse = await fetch(`${API_BASE_URL}/goals/`).catch(() => null);
             if (goalsResponse && goalsResponse.ok) {
-                this.goals = await goalsResponse.json();
+                const goalsData = await goalsResponse.json();
+                const newGoals = Array.isArray(goalsData) ? goalsData : (goalsData.goals || []);
+                console.log('Loading goals data:', newGoals);
+                this.goals = newGoals;
             }
 
             const habitsResponse = await fetch(`${API_BASE_URL}/habits/`).catch(() => null);
             if (habitsResponse && habitsResponse.ok) {
-                this.habits = await habitsResponse.json();
+                const habitsData = await habitsResponse.json();
+                const newHabits = Array.isArray(habitsData) ? habitsData : (habitsData.habits || []);
+                console.log('Loading habits data:', newHabits);
+                this.habits = newHabits;
             }
 
+            console.log('After loadAllData - this.goals:', this.goals, 'IsArray:', Array.isArray(this.goals));
             this.notifyDataChange();
         } catch (error) {
             console.error('Error loading data:', error);
@@ -211,6 +256,8 @@ class NotesManager {
 
     async addTask(task) {
         try {
+            this.ensureArraysInitialized();
+            
             const response = await fetch(`${API_BASE_URL}/tasks/`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -218,14 +265,22 @@ class NotesManager {
             }).catch(() => null);
 
             if (response && response.ok) {
-                const newTask = await response.json();
+                const result = await response.json();
+                // API only returns {id, message}, so we create the full task object
+                const newTask = {
+                    ...task,
+                    id: result.id,
+                    created_at: new Date().toISOString(),
+                    completed: false
+                };
                 this.tasks.push(newTask);
             } else {
                 // Fallback to local storage if API fails
                 const newTask = {
                     ...task,
                     id: Date.now(),
-                    created_at: new Date().toISOString()
+                    created_at: new Date().toISOString(),
+                    completed: false
                 };
                 this.tasks.push(newTask);
             }
@@ -240,6 +295,10 @@ class NotesManager {
 
     async addGoal(goal) {
         try {
+            console.log('Before ensureArraysInitialized - this.goals:', this.goals, 'Type:', typeof this.goals, 'IsArray:', Array.isArray(this.goals));
+            this.ensureArraysInitialized();
+            console.log('After ensureArraysInitialized - this.goals:', this.goals, 'Type:', typeof this.goals, 'IsArray:', Array.isArray(this.goals));
+            
             const response = await fetch(`${API_BASE_URL}/goals/`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -247,15 +306,26 @@ class NotesManager {
             }).catch(() => null);
 
             if (response && response.ok) {
-                const newGoal = await response.json();
+                const result = await response.json();
+                console.log('API response result:', result);
+                // API only returns {id, message}, so we create the full goal object
+                const newGoal = {
+                    ...goal,
+                    id: result.id,
+                    created_at: new Date().toISOString(),
+                    progress: 0
+                };
+                console.log('About to push newGoal:', newGoal, 'to this.goals:', this.goals);
                 this.goals.push(newGoal);
             } else {
                 // Fallback to local storage if API fails
                 const newGoal = {
                     ...goal,
                     id: Date.now(),
-                    created_at: new Date().toISOString()
+                    created_at: new Date().toISOString(),
+                    progress: 0
                 };
+                console.log('About to push newGoal (fallback):', newGoal, 'to this.goals:', this.goals);
                 this.goals.push(newGoal);
             }
 
@@ -269,6 +339,8 @@ class NotesManager {
 
     async addHabit(habit) {
         try {
+            this.ensureArraysInitialized();
+            
             const response = await fetch(`${API_BASE_URL}/habits/`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -276,7 +348,15 @@ class NotesManager {
             }).catch(() => null);
 
             if (response && response.ok) {
-                const newHabit = await response.json();
+                const result = await response.json();
+                // API only returns {id, message}, so we create the full habit object
+                const newHabit = {
+                    ...habit,
+                    id: result.id,
+                    created_at: new Date().toISOString(),
+                    progress: 0,
+                    icon: '⭐' // Default icon
+                };
                 this.habits.push(newHabit);
             } else {
                 // Fallback to local storage if API fails
@@ -284,6 +364,7 @@ class NotesManager {
                     ...habit,
                     id: Date.now(),
                     created_at: new Date().toISOString(),
+                    progress: 0,
                     icon: '⭐' // Default icon
                 };
                 this.habits.push(newHabit);

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Add New Habit - Level Up">
+    <title>Add Habit - Level Up</title>
+    <link rel="stylesheet" href="css/styles.css">
+  </head>
+  <body>
+    <div class="background-design">
+      <div class="bg-gradient"></div>
+      <div class="bg-shape"></div>
+    </div>
+    <div class="container">
+      <!-- Floating Navbar -->
+      <nav class="floating-navbar">
+        <div class="navbar-brand">
+          <span class="navbar-title">Level Up</span>
+        </div>
+        <div class="navbar-links">
+          <a href="home.html" class="tab-btn">Dashboard</a>
+          <a href="tasks.html" class="tab-btn">Tasks</a>
+          <a href="goals.html" class="tab-btn">Goals</a>
+          <a href="habits.html" class="tab-btn">Habits</a>
+          <a href="profile.html" class="tab-btn">Profile</a>
+          <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+            <span class="icon">🌙</span>
+          </button>
+        </div>
+      </nav>
+
+      <header class="header modern-header">
+        <h1 class="title">Add New Habit</h1>
+        <p class="subtitle">Build a consistent habit to level up your character</p>
+      </header>
+
+      <main class="main-content">
+        <div class="add-form-container">
+          <div class="add-form-card">
+            <div class="form-header">
+              <h2>Habit Details</h2>
+              <p>Define your daily habit and track your progress</p>
+            </div>
+            
+            <form id="addHabitForm" class="add-form">
+              <div class="form-group">
+                <label for="habitTitle">Habit Title *</label>
+                <input type="text" id="habitTitle" name="title" required placeholder="Enter habit title">
+              </div>
+              
+              <div class="form-group">
+                <label for="habitDescription">Description</label>
+                <textarea id="habitDescription" name="description" placeholder="Describe your habit..."></textarea>
+              </div>
+              
+              <div class="form-group">
+                <label for="habitDifficulty">Difficulty *</label>
+                <select id="habitDifficulty" name="difficulty" required>
+                  <option value="">Select difficulty</option>
+                  <option value="easy">Easy (5 XP per day)</option>
+                  <option value="medium">Medium (10 XP per day)</option>
+                  <option value="hard">Hard (20 XP per day)</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="habitFrequency">Daily Target *</label>
+                <input type="number" id="habitFrequency" name="frequency" min="1" value="1" required placeholder="How many times per day?">
+                <small class="form-hint">How many times do you want to complete this habit daily?</small>
+              </div>
+              
+              <div class="form-actions">
+                <button type="button" class="btn-secondary" onclick="window.history.back()">Cancel</button>
+                <button type="submit" class="btn-primary">Create Habit</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="js/theme.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/appDb.js"></script>
+    <script src="js/add-habit.js"></script>
+  </body>
+</html>
