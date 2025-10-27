@@ -1,344 +1,407 @@
 const API_BASE_URL = 'http://127.0.0.1:8000';
 
-class NotesManager {
-  constructor() {
-    this.tasks = [];
-    this.goals = [];
-    this.habits = [];
-    this.currentType = 'tasks';
-    
-    // Get DOM elements
-    this.tasksGrid = document.getElementById('tasksGrid');
-    this.goalsGrid = document.getElementById('goalsGrid');
-    this.habitsGrid = document.getElementById('habitsGrid');
-    
-    this.addTaskBtn = document.getElementById('addTaskBtn');
-    this.addGoalBtn = document.getElementById('addGoalBtn');
-    this.addHabitBtn = document.getElementById('addHabitBtn');
-    
-    this.tabBtns = document.querySelectorAll('.tab-btn');
-    this.tabContents = document.querySelectorAll('.tab-content');
-    
-    this.init();
-  }
-
-  async init() {
-    // Setup tab switching
-    this.tabBtns.forEach(btn => {
-      btn.addEventListener('click', () => this.switchTab(btn.dataset.tab));
-    });
-    
-    // Setup add buttons
-    this.addTaskBtn.addEventListener('click', () => this.createItem('tasks'));
-    this.addGoalBtn.addEventListener('click', () => this.createItem('goals'));
-    this.addHabitBtn.addEventListener('click', () => this.createItem('habits'));
-    
-    // Load all data
-    await this.loadAllData();
-    this.renderCurrent();
-  }
-
-  switchTab(type) {
-    this.currentType = type;
-    
-    // Update tab buttons
-    this.tabBtns.forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.tab === type);
-    });
-    
-    // Update tab contents
-    this.tabContents.forEach(content => {
-      content.classList.toggle('active', content.id === `${type}-section`);
-    });
-    
-    this.renderCurrent();
-  }
-
-  async loadAllData() {
-    await Promise.all([
-      this.loadData('tasks'),
-      this.loadData('goals'),
-      this.loadData('habits')
-    ]);
-  }
-
-  async loadData(type) {
+// Helper function for API calls
+async function apiCall(endpoint, method = 'GET', data = null) {
     try {
-      const data = await this.api(`/${type}/`);
-      this[type] = data[type] || [];
+        const options = {
+            method,
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        };
+
+        if (data) {
+            options.body = JSON.stringify(data);
+        }
+
+        const response = await fetch(`${API_BASE_URL}${endpoint}`, options);
+        
+        if (!response.ok) {
+            throw new Error(`API call failed: ${response.statusText}`);
+        }
+
+        return await response.json();
     } catch (error) {
-      console.error(`Load ${type} error:`, error);
-      this[type] = [];
+        console.error('API call failed:', error);
+        throw error;
     }
-  }
-
-  renderCurrent() {
-    this.render(this.currentType);
-  }
-
-  render(type) {
-    const grid = this[`${type}Grid`];
-    const items = this[type];
-    
-    grid.innerHTML = '';
-    if (items.length === 0) {
-      grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-dim);">No ${type} yet. Click "Add ${type.charAt(0).toUpperCase() + type.slice(1, -1)}" to get started.</div>`;
-      return;
-    }
-    items.forEach(item => grid.appendChild(this.createElement(type, item)));
-  }
-
-  async api(endpoint, method = 'GET', body = null) {
-    const options = { method, headers: { 'Content-Type': 'application/json' } };
-    if (body) options.body = JSON.stringify(body);
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, options);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return method === 'DELETE' ? null : await response.json();
-  }
-
-  async createItem(type) {
-    try {
-      const newItem = this.getDefaultItem(type);
-      await this.api(`/${type}/`, 'POST', newItem);
-      await this.loadData(type);
-      this.render(type);
-      
-      const items = this[type];
-      if (items.length > 0) {
-        setTimeout(() => {
-          const input = document.querySelector(`[data-id="${items[items.length - 1].id}"] .note-title-input`);
-          if (input) input.focus();
-        }, 100);
-      }
-    } catch (error) {
-      console.error(`Create ${type} error:`, error);
-      alert(`Failed to create ${type}. Make sure backend is running at ${API_BASE_URL}`);
-    }
-  }
-
-  getDefaultItem(type) {
-    const defaults = {
-      tasks: { Title: '', Category: 'daily', Items: [] },
-      goals: { Title: '', Category: 'personal', Items: [] },
-      habits: { Title: '', Category: 'good', Items: [] }
-    };
-    return defaults[type];
-  }
-
-  async updateCollection(type, id, updates) {
-    const collection = this[type].find(n => n.id === id);
-    if (collection) {
-      Object.assign(collection, updates);
-      try {
-        await this.api(`/${type}/${id}`, 'PUT', collection);
-        if (updates.Category) this.render(type);
-      } catch (error) {
-        console.error(`Update ${type} error:`, error);
-      }
-    }
-  }
-
-  async addSubItem(type, collectionId) {
-    const collection = this[type].find(n => n.id === collectionId);
-    if (collection) {
-      const newSubItem = this.getDefaultSubItem(type);
-      collection.Items.push(newSubItem);
-      try {
-        await this.api(`/${type}/${collectionId}`, 'PUT', collection);
-        this.render(type);
-        setTimeout(() => {
-          const input = document.querySelector(`[data-id="${collection.id}"] .task-item:last-child .task-input`);
-          if (input) input.focus();
-        }, 100);
-      } catch (error) {
-        console.error(`Add ${type} sub-item error:`, error);
-      }
-    }
-  }
-
-  getDefaultSubItem(type) {
-    const base = { id: Date.now(), Text: '', Completed: false, Priority: 5 };
-    const specific = {
-      tasks: { Deadline: null, Frequency: 1 },
-      goals: { Deadline: null, Progress: 0 },
-      habits: { Date: new Date().toISOString().split('T')[0], CurrentStreak: 0, BestStreak: 0, Category: 'daily', Frequency: 1 }
-    };
-    return { ...base, ...specific[type] };
-  }
-
-  async updateSubItem(type, collectionId, itemId, updates) {
-    const collection = this[type].find(n => n.id === collectionId);
-    if (collection) {
-      const item = collection.Items.find(i => i.id === itemId);
-      if (item) {
-        Object.assign(item, updates);
-        clearTimeout(this.updateTimeout);
-        this.updateTimeout = setTimeout(async () => {
-          try {
-            await this.api(`/${type}/${collectionId}`, 'PUT', collection);
-          } catch (error) {
-            console.error(`Update ${type} sub-item error:`, error);
-          }
-        }, 500);
-      }
-    }
-  }
-
-  async deleteSubItem(type, collectionId, itemId) {
-    const collection = this[type].find(n => n.id === collectionId);
-    if (collection) {
-      collection.Items = collection.Items.filter(i => i.id !== itemId);
-      try {
-        await this.api(`/${type}/${collectionId}`, 'PUT', collection);
-        this.render(type);
-      } catch (error) {
-        console.error(`Delete ${type} sub-item error:`, error);
-      }
-    }
-  }
-
-  async deleteCollection(type, id) {
-    try {
-      await this.api(`/${type}/${id}`, 'DELETE');
-      await this.loadData(type);
-      this.render(type);
-    } catch (error) {
-      console.error(`Delete ${type} error:`, error);
-    }
-  }
-
-  createElement(type, collection) {
-    const card = document.createElement('div');
-    card.className = 'note-card';
-    card.setAttribute('data-id', collection.id);
-    
-    const categoryOptions = this.getCategoryOptions(type, collection.Category);
-    
-    card.innerHTML = `
-      <div class="note-header">
-        <input type="text" class="note-title-input" placeholder="Title..." value="${collection.Title || ''}"/>
-        <select class="category-select">
-          ${categoryOptions}
-        </select>
-      </div>
-      <div class="note-items"></div>
-      <button class="add-task-btn">+ Add ${type === 'tasks' ? 'task' : type === 'goals' ? 'goal' : 'habit'}</button>
-      <div class="note-actions">
-        <button class="btn-icon btn-delete" title="Delete">Delete</button>
-      </div>
-    `;
-
-    const titleInput = card.querySelector('.note-title-input');
-    const categorySelect = card.querySelector('.category-select');
-    const itemsContainer = card.querySelector('.note-items');
-
-    titleInput.addEventListener('input', e => this.updateCollection(type, collection.id, { Title: e.target.value }));
-    categorySelect.addEventListener('change', e => this.updateCollection(type, collection.id, { Category: e.target.value }));
-    card.querySelector('.add-task-btn').addEventListener('click', () => this.addSubItem(type, collection.id));
-    card.querySelector('.btn-delete').addEventListener('click', () => confirm('Delete this?') && this.deleteCollection(type, collection.id));
-
-    collection.Items.forEach(item => itemsContainer.appendChild(this.createSubElement(type, collection.id, collection.Category, item)));
-    return card;
-  }
-
-  getCategoryOptions(type, selected) {
-    const categories = {
-      tasks: ['daily', 'weekly', 'monthly'],
-      goals: ['personal', 'professional', 'health', 'learning'],
-      habits: ['good', 'bad']
-    };
-    return categories[type].map(cat => 
-      `<option value="${cat}" ${selected === cat ? 'selected' : ''}>${cat.charAt(0).toUpperCase() + cat.slice(1)}</option>`
-    ).join('');
-  }
-
-  createSubElement(type, collectionId, category, item) {
-    const taskDiv = document.createElement('div');
-    taskDiv.className = 'task-item';
-    
-    let additionalFields = '';
-    
-    if (type === 'tasks') {
-      const deadlineType = category === 'daily' ? 'time' : 'date';
-      additionalFields = `
-        <input type="${deadlineType}" class="task-deadline" value="${item.Deadline || ''}" title="⏰ Deadline" placeholder="⏰"/>
-        <input type="number" class="task-priority" min="1" max="10" value="${item.Priority || 5}" title="🎯 Priority (1-10)" placeholder="🎯"/>
-        <input type="number" class="task-frequency" min="1" value="${item.Frequency || 1}" title="🔁 Frequency (times per ${category})" placeholder="🔁"/>
-      `;
-    } else if (type === 'goals') {
-      additionalFields = `
-        <input type="date" class="task-deadline" value="${item.Deadline || ''}" title="⏰ Target Date" placeholder="⏰"/>
-        <input type="number" class="task-priority" min="1" max="10" value="${item.Priority || 5}" title="🎯 Priority (1-10)" placeholder="🎯"/>
-        <input type="number" class="task-progress" min="0" max="100" value="${item.Progress || 0}" title="📊 Progress %" placeholder="📊"/>
-      `;
-    } else if (type === 'habits') {
-      additionalFields = `
-        <input type="date" class="task-deadline" value="${item.Date || ''}" title="⏰ Date" placeholder="⏰"/>
-        <input type="number" class="task-priority" min="1" max="10" value="${item.Priority || 5}" title="🎯 Priority (1-10)" placeholder="🎯"/>
-        <input type="number" class="task-frequency" min="1" value="${item.Frequency || 1}" title="🔁 Frequency (times per ${item.Category || 'day'})" placeholder="🔁"/>
-        <span class="streak-display">🔥 ${item.CurrentStreak || 0}/${item.BestStreak || 0}</span>
-      `;
-    }
-    
-    taskDiv.innerHTML = `
-      <input type="checkbox" class="task-checkbox" ${item.Completed ? 'checked' : ''}/>
-      <div class="task-content">
-        <textarea class="task-input ${item.Completed ? 'completed' : ''}" placeholder="${type === 'tasks' ? 'Task' : type === 'goals' ? 'Goal' : 'Habit'}..." rows="1">${item.Text || ''}</textarea>
-        <div class="task-meta">
-          ${additionalFields}
-        </div>
-      </div>
-      <button class="task-delete" title="Delete">×</button>
-    `;
-
-    const checkbox = taskDiv.querySelector('.task-checkbox');
-    const textarea = taskDiv.querySelector('.task-input');
-    const deadlineInput = taskDiv.querySelector('.task-deadline');
-    const priorityInput = taskDiv.querySelector('.task-priority');
-    const frequencyInput = taskDiv.querySelector('.task-frequency');
-    const progressInput = taskDiv.querySelector('.task-progress');
-    
-    const autoResize = () => {
-      textarea.style.height = 'auto';
-      textarea.style.height = textarea.scrollHeight + 'px';
-    };
-
-    checkbox.addEventListener('change', e => {
-      this.updateSubItem(type, collectionId, item.id, { Completed: e.target.checked });
-      textarea.classList.toggle('completed', e.target.checked);
-    });
-    
-    textarea.addEventListener('input', e => {
-      autoResize();
-      this.updateSubItem(type, collectionId, item.id, { Text: e.target.value });
-    });
-    textarea.addEventListener('focus', autoResize);
-    autoResize();
-    
-    if (deadlineInput) {
-      const fieldName = type === 'habits' ? 'Date' : 'Deadline';
-      deadlineInput.addEventListener('change', e => this.updateSubItem(type, collectionId, item.id, { [fieldName]: e.target.value }));
-    }
-    
-    if (priorityInput) {
-      priorityInput.addEventListener('change', e => this.updateSubItem(type, collectionId, item.id, { Priority: parseInt(e.target.value) || 5 }));
-    }
-    
-    if (frequencyInput) {
-      frequencyInput.addEventListener('change', e => this.updateSubItem(type, collectionId, item.id, { Frequency: parseInt(e.target.value) || 1 }));
-    }
-    
-    if (progressInput) {
-      progressInput.addEventListener('change', e => this.updateSubItem(type, collectionId, item.id, { Progress: parseInt(e.target.value) || 0 }));
-    }
-    
-    taskDiv.querySelector('.task-delete').addEventListener('click', () => this.deleteSubItem(type, collectionId, item.id));
-
-    return taskDiv;
-  }
 }
 
+class NotesManager {
+    constructor() {
+        this.tasks = [];
+        this.goals = [];
+        this.habits = [];
+        this.achievements = [];
+        this.stats = {
+            level: 1,
+            current_xp: 0,
+            xp_to_next_level: 1000,
+            current_streak: 0
+        };
+        
+        // Initialize collections
+        this.loadAllData().catch(error => {
+            console.error('Failed to load initial data:', error);
+            // Initialize with some sample data if API fails
+            this.initializeSampleData();
+        });
+
+        // Set up event listeners for real-time updates
+        window.addEventListener('dataUpdated', () => {
+            this.refreshDashboard();
+        });
+    }
+
+    refreshDashboard() {
+        // Call the dashboard update functions
+        if (typeof updateQuestProgress === 'function') updateQuestProgress();
+        if (typeof loadQuests === 'function') loadQuests();
+        if (typeof loadGoals === 'function') loadGoals();
+        if (typeof loadHabits === 'function') loadHabits();
+        if (typeof updateXPProgress === 'function') updateXPProgress();
+        if (typeof updateStreakFlame === 'function') updateStreakFlame();
+    }
+
+    notifyDataChange() {
+        // Dispatch a custom event that components can listen to
+        window.dispatchEvent(new CustomEvent('dataUpdated'));
+    }
+
+    initializeSampleData() {
+        // Sample tasks
+        this.tasks = [
+            {
+                id: 1,
+                title: "Complete project documentation",
+                description: "Write comprehensive docs for the levelup project",
+                difficulty: "medium",
+                completed: false,
+                deadline: new Date().toISOString().split('T')[0]
+            },
+            {
+                id: 2,
+                title: "Exercise routine",
+                description: "30 minutes of cardio",
+                difficulty: "hard",
+                completed: false,
+                deadline: new Date().toISOString().split('T')[0]
+            }
+        ];
+
+        // Sample goals
+        this.goals = [
+            {
+                id: 1,
+                title: "Learn TypeScript",
+                description: "Master TypeScript fundamentals",
+                difficulty: "medium",
+                progress: 45,
+                deadline: "2025-12-31"
+            },
+            {
+                id: 2,
+                title: "Build Portfolio",
+                description: "Create an impressive dev portfolio",
+                difficulty: "hard",
+                progress: 30,
+                deadline: "2025-11-30"
+            }
+        ];
+
+        // Sample habits
+        this.habits = [
+            {
+                id: 1,
+                title: "Drink Water",
+                description: "8 glasses per day",
+                difficulty: "easy",
+                icon: "💧",
+                progress: 50,
+                daily_target: 8
+            },
+            {
+                id: 2,
+                title: "Read",
+                description: "Read for 30 minutes",
+                difficulty: "medium",
+                icon: "📚",
+                progress: 0,
+                daily_target: 1
+            }
+        ];
+
+        // Sample achievements
+        this.achievements = [
+            {
+                id: 1,
+                title: "Early Bird",
+                description: "Complete 5 tasks before noon",
+                icon: "🌅",
+                unlocked: true
+            },
+            {
+                id: 2,
+                title: "Goal Getter",
+                description: "Complete 3 goals",
+                icon: "🎯",
+                unlocked: false
+            }
+        ];
+        
+        // Trigger UI updates
+        this.notifyDataChange();
+    }
+
+    // Data retrieval methods
+    getTodaysTasks() {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        // Ensure tasks is an array (backend may return an object)
+        const tasks = Array.isArray(this.tasks) ? this.tasks : (this.tasks ? Object.values(this.tasks) : []);
+        return tasks.filter(task => {
+            if (!task || !task.deadline) return false;
+            const taskDate = new Date(task.deadline);
+            taskDate.setHours(0, 0, 0, 0);
+            return taskDate.getTime() === today.getTime();
+        });
+    }
+
+    getActiveGoals() {
+        const goals = Array.isArray(this.goals) ? this.goals : (this.goals ? Object.values(this.goals) : []);
+        return goals.filter(goal => (goal && typeof goal.progress === 'number') ? goal.progress < 100 : true);
+    }
+
+    getDailyHabits() {
+        return Array.isArray(this.habits) ? this.habits : (this.habits ? Object.values(this.habits) : []);
+    }
+
+    getAchievements() {
+        return Array.isArray(this.achievements) ? this.achievements : (this.achievements ? Object.values(this.achievements) : []);
+    }
+
+    getUserStats() {
+        return this.stats;
+    }
+
+    // Data management methods
+    async loadAllData() {
+        try {
+            const tasksResponse = await fetch(`${API_BASE_URL}/tasks/`).catch(() => null);
+            if (tasksResponse && tasksResponse.ok) {
+                this.tasks = await tasksResponse.json();
+            }
+
+            const goalsResponse = await fetch(`${API_BASE_URL}/goals/`).catch(() => null);
+            if (goalsResponse && goalsResponse.ok) {
+                this.goals = await goalsResponse.json();
+            }
+
+            const habitsResponse = await fetch(`${API_BASE_URL}/habits/`).catch(() => null);
+            if (habitsResponse && habitsResponse.ok) {
+                this.habits = await habitsResponse.json();
+            }
+
+            this.notifyDataChange();
+        } catch (error) {
+            console.error('Error loading data:', error);
+            throw error;
+        }
+    }
+
+    async addTask(task) {
+        try {
+            const response = await fetch(`${API_BASE_URL}/tasks/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(task)
+            }).catch(() => null);
+
+            if (response && response.ok) {
+                const newTask = await response.json();
+                this.tasks.push(newTask);
+            } else {
+                // Fallback to local storage if API fails
+                const newTask = {
+                    ...task,
+                    id: Date.now(),
+                    created_at: new Date().toISOString()
+                };
+                this.tasks.push(newTask);
+            }
+            
+            this.notifyDataChange();
+            return this.tasks[this.tasks.length - 1];
+        } catch (error) {
+            console.error('Error adding task:', error);
+            throw error;
+        }
+    }
+
+    async addGoal(goal) {
+        try {
+            const response = await fetch(`${API_BASE_URL}/goals/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(goal)
+            }).catch(() => null);
+
+            if (response && response.ok) {
+                const newGoal = await response.json();
+                this.goals.push(newGoal);
+            } else {
+                // Fallback to local storage if API fails
+                const newGoal = {
+                    ...goal,
+                    id: Date.now(),
+                    created_at: new Date().toISOString()
+                };
+                this.goals.push(newGoal);
+            }
+
+            this.notifyDataChange();
+            return this.goals[this.goals.length - 1];
+        } catch (error) {
+            console.error('Error adding goal:', error);
+            throw error;
+        }
+    }
+
+    async addHabit(habit) {
+        try {
+            const response = await fetch(`${API_BASE_URL}/habits/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(habit)
+            }).catch(() => null);
+
+            if (response && response.ok) {
+                const newHabit = await response.json();
+                this.habits.push(newHabit);
+            } else {
+                // Fallback to local storage if API fails
+                const newHabit = {
+                    ...habit,
+                    id: Date.now(),
+                    created_at: new Date().toISOString(),
+                    icon: '⭐' // Default icon
+                };
+                this.habits.push(newHabit);
+            }
+
+            this.notifyDataChange();
+            return this.habits[this.habits.length - 1];
+        } catch (error) {
+            console.error('Error adding habit:', error);
+            throw error;
+        }
+    }
+
+    async updateTaskStatus(taskId, completed) {
+        const task = this.tasks.find(t => t.id === taskId);
+        if (!task) throw new Error('Task not found');
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/tasks/${taskId}/`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ completed })
+            }).catch(() => null);
+
+            if (response && response.ok) {
+                const updatedTask = await response.json();
+                const index = this.tasks.findIndex(t => t.id === taskId);
+                this.tasks[index] = updatedTask;
+            } else {
+                // Fallback to local update if API fails
+                task.completed = completed;
+            }
+
+            // Update XP
+            if (completed) {
+                this.addXP(this.calculateTaskXP(task.difficulty));
+            }
+
+            this.notifyDataChange();
+            return task;
+        } catch (error) {
+            console.error('Error updating task:', error);
+            throw error;
+        }
+    }
+
+    async updateHabitProgress(habitId, progress) {
+        const habit = this.habits.find(h => h.id === habitId);
+        if (!habit) throw new Error('Habit not found');
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/habits/${habitId}/`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ progress })
+            }).catch(() => null);
+
+            if (response && response.ok) {
+                const updatedHabit = await response.json();
+                const index = this.habits.findIndex(h => h.id === habitId);
+                this.habits[index] = updatedHabit;
+            } else {
+                // Fallback to local update if API fails
+                habit.progress = progress;
+            }
+
+            // Add XP if habit completed
+            if (progress >= 100) {
+                this.addXP(this.calculateTaskXP(habit.difficulty));
+            }
+
+            this.notifyDataChange();
+            return habit;
+        } catch (error) {
+            console.error('Error updating habit:', error);
+            throw error;
+        }
+    }
+
+    calculateTaskXP(difficulty) {
+        const xpValues = {
+            easy: 50,
+            medium: 100,
+            hard: 200
+        };
+        return xpValues[difficulty] || 50;
+    }
+
+    addXP(amount) {
+        this.stats.current_xp += amount;
+        if (this.stats.current_xp >= this.stats.xp_to_next_level) {
+            this.levelUp();
+        }
+        this.notifyDataChange();
+    }
+
+    levelUp() {
+        this.stats.level += 1;
+        this.stats.current_xp -= this.stats.xp_to_next_level;
+        this.stats.xp_to_next_level = Math.round(this.stats.xp_to_next_level * 1.5);
+        this.notifyDataChange();
+    }
+
+    getTask(taskId) {
+        return this.tasks.find(t => t.id === taskId);
+    }
+
+    getGoal(goalId) {
+        return this.goals.find(g => g.id === goalId);
+    }
+
+    getHabit(habitId) {
+        return this.habits.find(h => h.id === habitId);
+    }
+}
+
+// Initialize the NotesManager when the DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
-  // expose the manager globally so alternate UI scripts can read the data
-  window.notesManager = new NotesManager();
+    // expose the manager globally so alternate UI scripts can read the data
+    window.notesManager = new NotesManager();
 });

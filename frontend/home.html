@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Level Up - Gamified habit and quest tracker">
-    <title>Home - Level Up</title>
+    <title>Dashboard - Level Up</title>
     <link rel="stylesheet" href="css/styles.css">
   </head>
   <body>
@@ -19,110 +19,168 @@
           <span class="navbar-title">Level Up</span>
         </div>
         <div class="navbar-links">
-          <button class="tab-btn active" data-tab="tasks">Tasks</button>
+          <button class="tab-btn active">Dashboard</button>
+          <a href="tasks.html" class="tab-btn">Tasks</a>
           <button class="tab-btn" data-tab="goals">Goals</button>
           <button class="tab-btn" data-tab="habits">Habits</button>
           <a href="profile.html" class="tab-btn">Profile</a>
-          <!-- Layout toggle switches between classic and alternate 'day-first' view -->
-          <button class="tab-btn" id="layoutToggle" title="Toggle layout">Day View</button>
           <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
             <span class="icon">🌙</span>
           </button>
         </div>
       </nav>
 
-      <header class="header modern-header welcome-section">
-        <div class="welcome-header">
-          <div class="welcome-text">
-            <h1 class="title">Welcome Back!</h1>
-            <p class="subtitle">Ready to level up today?</p>
+      <header class="header modern-header dashboard-welcome">
+        <div class="welcome-message">
+          <h1 class="hero-title">Welcome back, Commander</h1>
+          <p class="mission-brief">Your journey to excellence continues. What peaks will you conquer today?</p>
+        </div>
+        <div class="quick-stats">
+          <div class="stat-pill">
+            <div class="stat-icon">📋</div>
+            <div class="stat-info">
+              <span class="stat-value" id="completedTasks">0/0</span>
+              <span class="stat-label">Today's Quests</span>
+            </div>
           </div>
-          <div class="daily-stats">
-            <div class="stat-card">
-              <span class="stat-value" id="todayTasks">0</span>
-              <span class="stat-label">Tasks Today</span>
+          <div class="stat-pill">
+            <div class="stat-icon">🔥</div>
+            <div class="stat-info">
+              <span class="stat-value" id="currentStreak">0</span>
+              <span class="stat-label">Day Streak</span>
             </div>
-            <div class="stat-card">
-              <span class="stat-value" id="activeGoals">0</span>
-              <span class="stat-label">Active Goals</span>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-info">
+              <span class="stat-value" id="levelInfo">Lvl 1</span>
+              <div class="xp-ring" id="xpProgress"></div>
             </div>
-            <div class="stat-card">
-              <span class="stat-value" id="habitStreak">0</span>
+          </div>
+        </div>
+      </header>
               <span class="stat-label">Day Streak</span>
             </div>
           </div>
         </div>
       </header>
 
-      <!-- Today's panel: shows the day's to-dos first (alternate UI) -->
-      <section class="today-panel" id="todayPanel" aria-label="Today's overview">
-        <div class="today-column">
-          <h4>Today's Tasks</h4>
-          <div id="todayTasksGrid" class="today-list"></div>
-        </div>
-        <div class="today-column">
-          <h4>Today's Goals</h4>
-          <div id="todayGoalsGrid" class="today-list"></div>
-        </div>
-        <div class="today-column">
-          <h4>Today's Habits</h4>
-          <div id="todayHabitsGrid" class="today-list"></div>
-        </div>
-      </section>
-
-      <main class="main-content modern-main">
-        <!-- Tasks Section -->
-        <section class="notes-section tab-content active" id="tasks-section">
-          <div class="notes-header">
-            <h2 class="notes-title">
-              <span class="icon">📋</span>
-              Tasks
-            </h2>
-            <button class="btn btn-add" id="addTaskBtn">Add Task</button>
+      <main class="dashboard-grid">
+        <!-- Daily Quests Panel -->
+        <section class="dashboard-panel quests-panel">
+          <h2 class="panel-title">Daily Quests</h2>
+          <div class="quest-list" id="dailyQuestList">
+            <!-- Quests will be dynamically added here -->
           </div>
-          <div class="notes-grid modern-grid" id="tasksGrid">
-            <!-- Tasks will be dynamically added here -->
+          <div class="quest-progress">
+            <div class="progress-bar" id="questProgressBar">
+              <div class="progress-fill"></div>
+            </div>
+            <span class="progress-text" id="questProgressText">0/0 Completed</span>
           </div>
         </section>
 
-        <!-- Goals Section -->
-        <section class="notes-section tab-content" id="goals-section">
-          <div class="notes-header">
-            <h2 class="notes-title">
-              <span class="icon">🎯</span>
-              Goals
-            </h2>
-            <button class="btn btn-add" id="addGoalBtn">Add Goal</button>
-          </div>
-          <div class="notes-grid modern-grid" id="goalsGrid">
+        <!-- Goals & Objectives Panel -->
+        <section class="dashboard-panel goals-panel">
+          <h2 class="panel-title">Goals & Objectives</h2>
+          <div class="goals-grid" id="goalsGrid">
             <!-- Goals will be dynamically added here -->
           </div>
         </section>
 
-        <!-- Habits Section -->
-        <section class="notes-section tab-content" id="habits-section">
-          <div class="notes-header">
-            <h2 class="notes-title">
-              <span class="icon">⭐</span>
-              Habits
-            </h2>
-            <button class="btn btn-add" id="addHabitBtn">Add Habit</button>
-          </div>
-          <div class="notes-grid modern-grid" id="habitsGrid">
+        <!-- Daily Habits Panel -->
+        <section class="dashboard-panel habits-panel">
+          <h2 class="panel-title">Daily Habits</h2>
+          <div class="habits-grid" id="habitsGrid">
             <!-- Habits will be dynamically added here -->
           </div>
         </section>
+
+        <!-- Achievements Panel -->
+        <section class="dashboard-panel achievements-panel">
+          <h2 class="panel-title">Achievements</h2>
+          <div class="achievements-grid" id="achievementsGrid">
+            <!-- Achievements will be dynamically added here -->
+          </div>
+        </section>
+
+        <!-- Side Widgets -->
+        <aside class="dashboard-widgets">
+          <div class="widget quote-widget">
+            <h3 class="widget-title">Quote of the Day</h3>
+            <p id="dailyQuote">Loading your daily inspiration...</p>
+          </div>
+          <div class="widget streak-widget">
+            <div class="streak-flame" id="streakFlame">
+              <span class="flame-value">0</span>
+              <div class="flame-icon">🔥</div>
+            </div>
+          </div>
+        </aside>
       </main>
 
-      <footer class="footer">
-        <p>&copy; 2025 Level Up. All rights reserved.</p>
-      </footer>
-    </div>
+      <!-- XP Progress Bar -->
+      <!-- Floating Action Button -->
+      <button class="fab" id="addButton" aria-label="Add new item">+</button>
 
-    <script src="js/theme.js"></script>
-    <script src="js/auth.js"></script>
-    <script src="js/appDb.js"></script>
-    <script src="js/home.js"></script>
-    <script src="js/stats.js"></script>
+      <!-- Add Item Modal -->
+      <div class="modal" id="addModal">
+        <div class="modal-content">
+          <span class="close-button">&times;</span>
+          <h2>Add New Item</h2>
+          <form id="addItemForm">
+            <div class="form-group">
+              <label for="itemType">Type:</label>
+              <select id="itemType" name="type" required>
+                <option value="task">Quest</option>
+                <option value="goal">Goal</option>
+                <option value="habit">Habit</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="itemTitle">Title:</label>
+              <input type="text" id="itemTitle" name="title" required>
+            </div>
+            <div class="form-group">
+              <label for="itemDescription">Description:</label>
+              <textarea id="itemDescription" name="description"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="itemDifficulty">Difficulty:</label>
+              <select id="itemDifficulty" name="difficulty">
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+            </div>
+            <!-- Dynamic fields based on type -->
+            <div class="form-group" id="deadlineGroup" style="display: none;">
+              <label for="itemDeadline">Deadline:</label>
+              <input type="date" id="itemDeadline" name="deadline">
+            </div>
+            <div class="form-group" id="habitFrequencyGroup" style="display: none;">
+              <label for="itemFrequency">Daily Target:</label>
+              <input type="number" id="itemFrequency" name="frequency" min="1" value="1">
+            </div>
+            <button type="submit" class="btn-primary">Add Item</button>
+          </form>
+        </div>
+      </div>
+
+      <footer class="xp-footer">
+        <div class="xp-progress">
+          <div class="xp-bar">
+            <div class="xp-fill" id="xpFill"></div>
+          </div>
+          <span class="xp-text" id="xpText">Level 1 — 0 / 1000 XP</span>
+        </div>
+      </footer>
+
+      <script src="js/theme.js"></script>
+      <script src="js/auth.js"></script>
+      <script src="js/appDb.js"></script>
+      <script src="js/home.js"></script>
+      <script src="js/stats.js"></script>
+    </div>
   </body>
 </html>

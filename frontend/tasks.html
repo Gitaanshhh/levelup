@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Level Up - Gamified habit and quest tracker">
+    <title>Tasks - Level Up</title>
+    <link rel="stylesheet" href="css/styles.css">
+  </head>
+  <body>
+    <div class="background-design">
+      <div class="bg-gradient"></div>
+      <div class="bg-shape"></div>
+    </div>
+    <div class="container">
+      <!-- Floating Navbar -->
+      <nav class="floating-navbar">
+        <div class="navbar-brand">
+          <span class="navbar-title">Level Up</span>
+        </div>
+        <div class="navbar-links">
+          <a href="home.html" class="tab-btn">Dashboard</a>
+          <button class="tab-btn active" data-tab="tasks">Tasks</button>
+          <button class="tab-btn" data-tab="goals">Goals</button>
+          <button class="tab-btn" data-tab="habits">Habits</button>
+          <a href="profile.html" class="tab-btn">Profile</a>
+          <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+            <span class="icon">🌙</span>
+          </button>
+        </div>
+      </nav>
+
+      <header class="header modern-header welcome-section">
+        <div class="welcome-header">
+          <div class="welcome-text">
+            <h1 class="title">Tasks Overview</h1>
+            <p class="subtitle">Manage your quests and achievements</p>
+          </div>
+          <div class="daily-stats">
+            <div class="stat-card">
+              <span class="stat-value" id="todayTasks">0</span>
+              <span class="stat-label">Tasks Today</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value" id="activeGoals">0</span>
+              <span class="stat-label">Active Goals</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value" id="habitStreak">0</span>
+              <span class="stat-label">Current Streak</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- Daily Quests Panel -->
+        <section class="panel quests-panel">
+          <h2 class="panel-title">Daily Quests</h2>
+          <div class="quest-list" id="dailyQuestList">
+            <!-- Quests will be rendered here -->
+          </div>
+          <div class="quest-progress">
+            <div class="progress-bar" id="questProgressBar">
+              <div class="progress-fill"></div>
+            </div>
+            <span class="progress-text" id="questProgressText">0/0 Completed</span>
+          </div>
+        </section>
+
+        <!-- Goals Panel -->
+        <section class="panel goals-panel">
+          <h2 class="panel-title">Goals</h2>
+          <div class="goals-grid" id="goalsGrid"></div>
+        </section>
+
+        <!-- Habits Panel -->
+        <section class="panel habits-panel">
+          <h2 class="panel-title">Habits</h2>
+          <div class="habits-grid" id="habitsGrid"></div>
+        </section>
+      </main>
+
+      <!-- Floating Action Button -->
+      <button class="fab" id="addButton" aria-label="Add new item">+</button>
+
+      <!-- Add Item Modal -->
+      <div class="modal" id="addModal">
+        <div class="modal-content">
+          <span class="close-button">&times;</span>
+          <h2>Add New Item</h2>
+          <form id="addItemForm">
+            <div class="form-group">
+              <label for="itemType">Type:</label>
+              <select id="itemType" name="type" required>
+                <option value="task">Task</option>
+                <option value="goal">Goal</option>
+                <option value="habit">Habit</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="itemTitle">Title:</label>
+              <input type="text" id="itemTitle" name="title" required>
+            </div>
+            <div class="form-group">
+              <label for="itemDescription">Description:</label>
+              <textarea id="itemDescription" name="description"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="itemDifficulty">Difficulty:</label>
+              <select id="itemDifficulty" name="difficulty">
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-primary">Add Item</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+  <script src="js/theme.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/appDb.js"></script>
+  <script src="js/home.js"></script>
+  </body>
+</html>
