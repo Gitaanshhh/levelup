@@ -95,6 +95,8 @@ body {
   justify-content: space-between;
   align-items: center;
   gap: 1.25rem; /* ensure space between text and stats */
+  margin-left: 2rem;
+  margin-right: 2rem;
   margin-bottom: 1.5rem; /* tighten vertical rhythm */
   flex-wrap: wrap; /* allow wrapping on narrow screens */
 }
@@ -417,9 +419,6 @@ body {
   border: 1px solid var(--border);
   align-items: center;
   gap: 0.7rem;
-}
-.navbar-logo {
-  font-size: 1.5rem;
 }
 .navbar-title {
   font-size: 1.2rem;
