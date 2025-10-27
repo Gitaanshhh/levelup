@@ -338,4 +338,7 @@ class NotesManager {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => new NotesManager());
+document.addEventListener('DOMContentLoaded', () => {
+  // expose the manager globally so alternate UI scripts can read the data
+  window.notesManager = new NotesManager();
+});

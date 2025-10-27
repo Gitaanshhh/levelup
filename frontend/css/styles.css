@@ -339,6 +339,38 @@ body {
   opacity: 1;
 }
 
+/* Today's panel (alternate UI) */
+.today-panel {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin: 1.25rem 0 0.5rem;
+}
+.today-column {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 0.9rem;
+  min-height: 80px;
+}
+.today-column h4 { margin: 0 0 0.6rem 0; color: var(--text); font-size: 0.95rem; }
+.today-list { display:flex; flex-direction:column; gap:0.45rem; }
+.today-item {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:0.45rem 0.6rem; border-radius:8px; background: rgba(255,255,255,0.02);
+  cursor:pointer;
+}
+.today-item:hover { background: rgba(255,255,255,0.04); }
+.today-item-title { color:var(--text); font-weight:600; font-size:0.95rem; }
+.today-item-count { background: rgba(255,255,255,0.04); padding:0.2rem 0.5rem; border-radius:999px; color:var(--muted); font-size:0.85rem; }
+
+/* When 'day-view' is enabled, make the today's panel more prominent */
+.day-view .today-panel { order: 1; }
+.day-view .main-content { order: 2; }
+
+@media (max-width: 720px) {
+  .today-panel { grid-template-columns: 1fr; }
+}
+
 .modal-content {
   background: var(--card);
   padding: 1.5rem;

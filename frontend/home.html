@@ -23,6 +23,8 @@
           <button class="tab-btn" data-tab="goals">Goals</button>
           <button class="tab-btn" data-tab="habits">Habits</button>
           <a href="profile.html" class="tab-btn">Profile</a>
+          <!-- Layout toggle switches between classic and alternate 'day-first' view -->
+          <button class="tab-btn" id="layoutToggle" title="Toggle layout">Day View</button>
           <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
             <span class="icon">🌙</span>
           </button>
@@ -51,6 +53,22 @@
           </div>
         </div>
       </header>
+
+      <!-- Today's panel: shows the day's to-dos first (alternate UI) -->
+      <section class="today-panel" id="todayPanel" aria-label="Today's overview">
+        <div class="today-column">
+          <h4>Today's Tasks</h4>
+          <div id="todayTasksGrid" class="today-list"></div>
+        </div>
+        <div class="today-column">
+          <h4>Today's Goals</h4>
+          <div id="todayGoalsGrid" class="today-list"></div>
+        </div>
+        <div class="today-column">
+          <h4>Today's Habits</h4>
+          <div id="todayHabitsGrid" class="today-list"></div>
+        </div>
+      </section>
 
       <main class="main-content modern-main">
         <!-- Tasks Section -->
@@ -104,6 +122,7 @@
     <script src="js/theme.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/appDb.js"></script>
+    <script src="js/home.js"></script>
     <script src="js/stats.js"></script>
   </body>
 </html>
