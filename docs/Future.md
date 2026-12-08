@@ -1,0 +1,3 @@
+- add tags to tasks, custom lists 
+- adding custom lists - putting custom lists on the widget - choosing only daily, weekly or monthly for the widget 
+- widget size
