@@ -51,10 +51,15 @@ class TodayWidget : GlanceAppWidget() {
                 Text("tracker · Today",style=ink)
                 if (rows.isEmpty()) Text("All caught up",style=ink)
                 else LazyColumn {
-                    items(rows.size) { index ->
-                        val row = rows[index]
-                        CheckBox(checked=false,text=row.name,style=ink,
-                            onCheckedChange=actionRunCallback<CheckAction>(actionParametersOf(tokenKey to row.token)))
+                    for (frequency in listOf("daily", "weekly", "monthly")) {
+                        val group = rows.filter { it.frequency == frequency }
+                        if (group.isEmpty()) continue
+                        item { Text(frequency.replaceFirstChar { it.uppercase() } + " tasks", style = ink) }
+                        items(group.size) { index ->
+                            val row = group[index]
+                            CheckBox(checked = false, text = row.name, style = ink,
+                                onCheckedChange = actionRunCallback<CheckAction>(actionParametersOf(tokenKey to row.token)))
+                        }
                     }
                 }
             }

@@ -19,14 +19,14 @@ Use an original visual identity and wording. Progression, levels, quests, and ra
 
 ### XP and levels
 
-- Award **10 XP** when a user completes a task from Today or the Android widget.
+- Award **10 XP** for a new due good-habit completion from Today or the Android widget. Add **2 XP** for each immediately preceding completed recurrence period, up to five periods. Cap earned XP at **50 per local calendar day**, including partial awards at the cap. Bad-habit checks record occurrences and earn zero XP.
 - Award it only for a newly created completion, not when moving a date, resolving a schedule conflict, importing a backup, or restoring history.
 - Store the reward with the completion so retries cannot award it twice. Undo removes that completion and its reward; archiving a task keeps its history and rewards. Permanent task deletion removes that task's completion history and associated rewards.
 - Compute total XP from saved reward values; do not maintain a second, independently editable XP total.
 - Derive the current level from total XP. Start with a simple curve such as `XP for next level = 100 + 25 × (current level - 1)`. Keep the curve in one documented rule and cover its boundaries with tests.
 - Give a small visual celebration on level-up. Do not block the checklist with a full-screen animation.
 
-One reward amount for all task frequencies keeps the rules easy to understand. Reassess the amount after trying the app; weekly and monthly tasks naturally produce rewards less often.
+The same reward formula applies across frequencies. Weekly and monthly streak bonuses use consecutive scheduled periods. Moving an entry keeps its original award date, so it continues to count toward the same daily cap. Deleting or undoing a rewarded entry releases its XP. Hiding progression hides the display while XP continues to accrue.
 
 ### Interface
 
@@ -67,6 +67,7 @@ Suggested completion additions:
 ```json
 {
   "rewardId": "stable-id-for-this-award",
+  "rewardDate": "2026-12-08",
   "xpAwarded": 10
 }
 ```

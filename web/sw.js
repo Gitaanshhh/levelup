@@ -1,5 +1,5 @@
 const prefix = 'daymark:' + self.registration.scope + ':';
-const cacheName = prefix + 'tracker-v3';
+const cacheName = prefix + 'tracker-v4';
 const shell = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const shell = [
   './ui.js',
   './tracking.js',
   './storage.js',
+  './progress.js',
   './updates.js',
   './manifest.webmanifest',
   './icon-192.png',

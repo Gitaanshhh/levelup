@@ -101,9 +101,15 @@ export function streakStats(task, entries, today) {
 export const formatStreak = (days) =>
   days > 7 ? `${Math.floor(days / 7)} W ${days % 7} D` : `${days} D`;
 
-export const defaults = { username: '', displayName: '', avatarInitials: '', theme: 'system' };
+export const defaults = {
+  username: '',
+  displayName: '',
+  avatarInitials: '',
+  theme: 'system',
+  progression: true
+};
 export const emptyState = () => ({
-  schemaVersion: 1,
+  schemaVersion: 2,
   tasks: [],
   completions: [],
   settings: { ...defaults }
@@ -112,13 +118,29 @@ export function validate(data) {
   const fail = () => {
     throw Error('Invalid backup. Check the file and try again.');
   };
-  if (data?.schemaVersion !== 1 || !Array.isArray(data.tasks) || !Array.isArray(data.completions))
+  if (
+    ![1, 2].includes(data?.schemaVersion) ||
+    !Array.isArray(data.tasks) ||
+    !Array.isArray(data.completions)
+  )
     fail();
+  if (data.schemaVersion === 1) {
+    data = {
+      ...data,
+      schemaVersion: 2,
+      completions: data.completions.map((entry) => {
+        if (!entry || typeof entry !== 'object') return entry;
+        const { rewardId, rewardDate, xpAwarded, ...legacy } = entry;
+        return legacy;
+      })
+    };
+  }
   const s = data.settings;
   if (
     !s ||
     ['username', 'displayName', 'avatarInitials'].some((k) => typeof s[k] !== 'string') ||
-    !['light', 'dark', 'system'].includes(s.theme)
+    !['light', 'dark', 'system'].includes(s.theme) ||
+    (s.progression !== undefined && typeof s.progression !== 'boolean')
   )
     fail();
   const byTask = new Map();
@@ -141,6 +163,8 @@ export function validate(data) {
       fail();
     byTask.set(t.id, new Map());
   }
+  const rewardIds = new Set();
+  const dailyXp = new Map();
   for (const e of data.completions) {
     const entries = byTask.get(e?.taskId);
     if (
@@ -151,6 +175,22 @@ export function validate(data) {
       ('countedPeriodStart' in e && !validDate(e.countedPeriodStart))
     )
       fail();
+    if ('xpAwarded' in e || 'rewardDate' in e || 'rewardId' in e) {
+      if (
+        !Number.isInteger(e.xpAwarded) ||
+        e.xpAwarded < 1 ||
+        e.xpAwarded > 20 ||
+        typeof e.rewardId !== 'string' ||
+        !e.rewardId ||
+        rewardIds.has(e.rewardId) ||
+        !validDate(e.rewardDate)
+      )
+        fail();
+      rewardIds.add(e.rewardId);
+      const total = (dailyXp.get(e.rewardDate) ?? 0) + e.xpAwarded;
+      if (total > 50) fail();
+      dailyXp.set(e.rewardDate, total);
+    }
     entries.set(e.date, e);
   }
   for (const task of data.tasks) {

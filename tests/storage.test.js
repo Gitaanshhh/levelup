@@ -73,3 +73,38 @@ test('screen reads stay scoped and a task edit leaves unrelated checks intact', 
   assert.deepEqual((await readTask(second.id)).entries, history);
   await restore(await read(), before);
 });
+
+test('concurrent Today checks share one cap, and undo releases its award', async () => {
+  const original = await read();
+  const date = '2026-12-02';
+  const tasks = Array.from({ length: 6 }, (_, i) => ({
+    ...task,
+    id: `191534e6-9c12-4ae9-9c29-783ef03d0a3${i}`,
+    frequency: 'daily'
+  }));
+  await restore(original, { ...emptyState(), tasks });
+  const attempts = tasks.map((task) => ({
+    task,
+    entries: [{ ...entry(date), taskId: task.id, countedPeriodStart: date }]
+  }));
+  await Promise.all(
+    attempts.map((after) =>
+      saveTask(after.task.id, { task: after.task, entries: [] }, after, date, date)
+    )
+  );
+  const saved = await read();
+  assert.equal(saved.completions.length, 6);
+  assert.equal(
+    saved.completions.reduce((sum, e) => sum + (e.xpAwarded ?? 0), 0),
+    50
+  );
+  const rewarded = attempts.find((after) => after.entries[0].xpAwarded);
+  const before = { task: rewarded.task, entries: [] };
+  assert.equal(await saveTask(rewarded.task.id, before, rewarded, date, date), false);
+  await saveTask(rewarded.task.id, rewarded, before);
+  assert.equal(
+    (await read()).completions.reduce((sum, e) => sum + (e.xpAwarded ?? 0), 0),
+    40
+  );
+  await restore(await read(), original);
+});

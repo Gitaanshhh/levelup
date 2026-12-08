@@ -14,6 +14,7 @@ import {
   validate
 } from './tracking.js';
 import { read, readTask, readView, saveTask, saveSettings, restore } from './storage.js';
+import { levelProgress, milestones, sumXp } from './progress.js';
 import { installedPwa, checkForUpdate, registerWorker } from './updates.js';
 import { esc, icon, btn, ibtn, field, options, heading, panel, form } from './ui.js';
 
@@ -86,12 +87,19 @@ function renderToday() {
   const tools =
     btn('add', icon('plus') + 'Add task', 'primary') +
     `<div class="menu-wrap">${btn('menu', icon('more'), 'icon-btn', `aria-label="More options" aria-expanded="${menu}"`)}${menu ? `<div class="menu">${btn('completed', 'Completed tasks', '')}${btn('manage', 'Manage tasks', '')}</div>` : ''}</div>`;
-  const list = due
-    .map((t) =>
-      row(
-        `<label><input type="checkbox" data-act="check" ${dataId(t.id)}>${esc(t.name)}${t.habitType === 'bad' ? ' <small class="sub">Log occurrence</small>' : ''}</label>`
-      )
-    )
+  const list = ['daily', 'weekly', 'monthly']
+    .map((frequency) => {
+      const tasks = due.filter((task) => task.frequency === frequency);
+      if (!tasks.length) return '';
+      const title = frequency[0].toUpperCase() + frequency.slice(1) + ' tasks';
+      return `<section class="due-group"><h3>${title}</h3>${tasks
+        .map((t) =>
+          row(
+            `<label><input type="checkbox" data-act="check" ${dataId(t.id)}>${esc(t.name)}${t.habitType === 'bad' ? ' <small class="sub">Log occurrence</small>' : ''}</label>`
+          )
+        )
+        .join('')}</section>`;
+    })
     .join('');
 
   return (
@@ -212,10 +220,56 @@ function renderStats() {
     )}<div class="segments">${['Week', 'Month', 'Year'].map((u) => btn('unit', u, '', `data-unit="${u}" aria-pressed="${unit === u}"`)).join('')}</div>${pager(label, 'prev-range', 'next-range')}<div>${dates[1] <= start ? '<h2>Before tracking began</h2>' : `<div class="number">${countIn(entries, dates)}</div><p>Counted completions</p>`}</div><p class="hint">Tracking from ${formatDate(start)}</p></section>${renderStreaks(tasks)}</div>`
   );
 }
+function progressSummary() {
+  const { level, remaining, target } = levelProgress(state.xp);
+  return `<div class="level-summary"><strong>Level ${level}</strong><progress aria-label="Progress to next level" max="${target}" value="${remaining}"></progress><span>${remaining}/${target} XP</span></div>`;
+}
+
+function renderProgress() {
+  if (state.settings.progression === false)
+    return heading('', 'Progress') + note('Enable progression in Settings.');
+  const items = milestones(state.completions)
+    .map(([title, description, earned]) =>
+      row(
+        `<div><strong>${title}</strong><p class="sub">${description}</p></div><span>${earned ? 'Earned' : 'In progress'}</span>`
+      )
+    )
+    .join('');
+  return (
+    heading('Habit rewards', 'Progress') +
+    '<div class="stack">' +
+    panel(
+      'Your level',
+      progressSummary() +
+        note(`${state.xp} XP earned in total. Earn up to 50 XP per day from due habits.`)
+    ) +
+    panel('Milestones', items) +
+    '</div>'
+  );
+}
+
+function renderAvatar() {
+  const avatar = $('#avatar');
+  const enabled = state.settings.progression !== false;
+  const content = esc(state.settings.avatarInitials) || icon('user');
+  const { level, remaining, target } = levelProgress(state.xp);
+  avatar.innerHTML = `<span class="avatar-ring${enabled ? ' earned' : ''}">${content}</span>${enabled ? `<span class="avatar-level">Level ${level}</span><progress class="avatar-progress" aria-hidden="true" max="${target}" value="${remaining}"></progress>` : ''}`;
+  avatar.setAttribute(
+    'aria-label',
+    enabled ? `Level ${level}. ${remaining} of ${target} XP. Open progress` : 'Profile and settings'
+  );
+}
 function renderSettings() {
   const s = state.settings;
   return (
     heading('Preferences', 'Settings') +
+    (s.progression !== false
+      ? panel(
+          'Progress',
+          progressSummary(),
+          '<a class="back-link" href="#progress">View progress</a>'
+        )
+      : '') +
     `<div class="settings panel body-pad"><form id="profile"><h2>Profile</h2>${field('Username', textInput('username', s.username, 'maxlength="80"'))}${field('Display name (optional)', textInput('displayName', s.displayName, 'maxlength="100"'))}${field('Avatar initials', textInput('avatarInitials', s.avatarInitials, 'maxlength="4"'))}${field(
       'Theme',
       picker(
@@ -227,7 +281,17 @@ function renderSettings() {
         ],
         s.theme
       )
-    )}<button class="primary">Save settings</button></form>${installedPwa() ? btn('update-pwa', 'Check for update') : ''}${window.Capacitor?.getPlatform() === 'android' ? btn('pin-widget', 'Add home-screen widget') : ''}<details><summary>Advanced options</summary><h3>Backup</h3><p class="hint">Export your tasks, history and profile to move them to another device.</p><div class="toolbar">${btn('export', 'Export backup')}${btn('import', 'Import backup')}</div><input type="file" id="file" accept=".json,application/json" hidden></details></div>`
+    )}${field(
+      'Progression',
+      picker(
+        'progression',
+        [
+          ['true', 'Show XP and levels'],
+          ['false', 'Hide XP and levels']
+        ],
+        String(s.progression !== false)
+      )
+    )}<button class="primary">Save settings</button></form>${installedPwa() ? btn('update-pwa', 'Check for update') : ''}${window.Capacitor?.getPlatform() === 'android' ? `<div class="widget-setting"><h3>Home screen</h3>${btn('pin-widget', 'Add widget', 'text-btn')}</div>` : ''}<details><summary>Advanced options</summary><h3>Backup</h3><p class="hint">Export your tasks, history and profile to move them to another device.</p><div class="toolbar">${btn('export', 'Export backup')}${btn('import', 'Import backup')}</div><input type="file" id="file" accept=".json,application/json" hidden></details></div>`
   );
 }
 function render() {
@@ -243,7 +307,7 @@ function render() {
       window.Capacitor.Plugins.HabitStore.setBarTheme({ dark: mode === 'dark' }).catch(() => {});
     }
   }
-  $('#avatar').innerHTML = esc(s.avatarInitials) || icon('user');
+  renderAvatar();
   $('#tabs').innerHTML = tabs
     .map((label) => {
       const key = label.toLowerCase(),
@@ -255,6 +319,7 @@ function render() {
     calendar: renderCalendar,
     stats: renderStats,
     settings: renderSettings,
+    progress: renderProgress,
     completed: () => renderTasks(true),
     tasks: () => renderTasks(false)
   };
@@ -294,15 +359,17 @@ function patchToday(id, after) {
   const list = $('#view .panel');
   const input = list?.querySelector(`input[data-id="${CSS.escape(id)}"]`);
   if (!input || (after.task && isDue(after.task, after.entries, today))) return false;
+  const group = input.closest('.due-group');
   input.closest('.row').remove();
+  if (!group.querySelector('input')) group.remove();
   const count = list.querySelectorAll('input[data-act="check"]').length;
   list.querySelector('.counter').textContent = count + ' due';
   if (!count) list.insertAdjacentHTML('beforeend', emptyChecklist());
   return true;
 }
 
-async function commit(id, before, after, requestedDate) {
-  const applied = await saveTask(id, before, after, requestedDate);
+async function commit(id, before, after, requestedDate, awardDate) {
+  const applied = await saveTask(id, before, after, requestedDate, awardDate);
   if (applied) channel?.postMessage('update');
   if (!applied || pendingRead || loadedKey !== viewKey()) {
     await refresh(true);
@@ -312,6 +379,8 @@ async function commit(id, before, after, requestedDate) {
   else taskIndex.delete(id);
   state.tasks = [...taskIndex.values()];
   entryIndex.set(id, after.entries);
+  state.xp += sumXp(after.entries) - sumXp(before.entries);
+  renderAvatar();
   if (currentPage() === 'calendar') {
     const month = day.slice(0, 7);
     state.completions = state.completions
@@ -496,6 +565,7 @@ async function changeCheck(id, date, from = null, remove = false, allowUndo = fa
       (task.trackingStartOverride && date < task.trackingStartOverride))
   )
     throw Error('Choose a past or current date on or after the pinned start.');
+  const moved = before.entries.find((e) => e.date === from);
   let entries = before.entries.filter((e) => e.date !== from);
   if (allowUndo && !isDue(task, before.entries, date)) {
     await refresh(true);
@@ -507,6 +577,7 @@ async function changeCheck(id, date, from = null, remove = false, allowUndo = fa
     const start = effectiveStart(task, before.entries),
       key = period(task, date, start);
     const old = entries.find((e) => key && e.countedPeriodStart === key && e.date !== date);
+    let source = moved;
     if (old) {
       if (
         !(await form(
@@ -516,19 +587,57 @@ async function changeCheck(id, date, from = null, remove = false, allowUndo = fa
         ))
       )
         return;
+      if (source?.xpAwarded && old.xpAwarded)
+        throw Error('Both entries have XP. Remove one before moving the other.');
+      if (!source || old.xpAwarded) source = old;
       entries = entries.filter((e) => e.date !== old.date);
     }
-    if (!entries.some((e) => e.date === date))
-      entries.push({ taskId: id, date, recordedAt: new Date().toISOString() });
+    const destination = entries.find((e) => e.date === date);
+    if (source?.xpAwarded && destination?.xpAwarded)
+      throw Error('Both entries have XP. Remove one before moving the other.');
+    if (source?.xpAwarded && destination) {
+      entries = entries.map((e) =>
+        e === destination
+          ? {
+              ...e,
+              rewardId: source.rewardId,
+              rewardDate: source.rewardDate,
+              xpAwarded: source.xpAwarded
+            }
+          : e
+      );
+    } else if (!destination) {
+      entries.push({
+        ...source,
+        taskId: id,
+        date,
+        recordedAt: source?.recordedAt ?? new Date().toISOString()
+      });
+    }
   }
   const after = await reconcile(before, task, entries, remove ? null : date);
   if (!after) return;
-  const applied = await commit(id, before, after, !remove && !from ? date : null);
+  const previousLevel = levelProgress(state.xp).level;
+  const applied = await commit(
+    id,
+    before,
+    after,
+    !remove && !from ? date : null,
+    allowUndo ? date : null
+  );
   if (!applied) return;
   if (allowUndo) {
     undo = { id, before, after };
+    const reward = sumXp(after.entries) - sumXp(before.entries);
+    const level = levelProgress(state.xp).level;
+    const message =
+      state.settings.progression !== false && reward > 0
+        ? level > previousLevel
+          ? `Level up! Level ${level} ? +${reward} XP`
+          : `+${reward} XP`
+        : 'Task completed';
     toast(
-      'Task completed',
+      message,
       async () => {
         const action = undo;
         if (!action) return;
@@ -730,6 +839,7 @@ $('#view').onsubmit = (event) => {
   event.preventDefault();
   if (event.target.id === 'profile') {
     const settings = Object.fromEntries(new FormData(event.target));
+    settings.progression = settings.progression === 'true';
     run(async () => {
       await saveSettings(state.settings, settings);
       await saved();
@@ -737,7 +847,8 @@ $('#view').onsubmit = (event) => {
     });
   }
 };
-$('#avatar').onclick = () => (location.hash = 'settings');
+$('#avatar').onclick = () =>
+  (location.hash = state?.settings.progression === false ? 'settings' : 'progress');
 window.addEventListener('hashchange', () => {
   menu = false;
   run(refresh);

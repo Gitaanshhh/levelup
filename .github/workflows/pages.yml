@@ -25,7 +25,7 @@ jobs:
           cp -R landing/. _site/
           cp -R web/. _site/tracker/
           cp scripts/retire-root-worker.js _site/sw.js
-          sed -i "s/tracker-v3/tracker-$GITHUB_SHA/" _site/tracker/sw.js
+          sed -i "s/tracker-v4/tracker-$GITHUB_SHA/" _site/tracker/sw.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

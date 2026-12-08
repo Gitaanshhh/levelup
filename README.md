@@ -10,6 +10,8 @@ For GitHub Pages, choose **Settings → Pages → Source → GitHub Actions** in
 
 In the installed PWA, open **Settings**, choose **Check for update**, and confirm **Restart and update**. Your habits stay in local storage. An installation from before this option existed may need one online launch followed by closing all tracker windows and reopening.
 
+Complete due good habits to earn XP, up to 50 XP per local day. Open the level badge to see progress and milestones. Settings can hide progression. The landing page links to GitHub Releases for future Android APKs.
+
 ## Develop
 
 Use Node.js 22 or later. From the repository root:
@@ -21,6 +23,6 @@ Use Node.js 22 or later. From the repository root:
 | `npm test` | Check date rules, backup validation and atomic storage updates |
 | `npm run sync` | Copy the web app and update the Android project links |
 
-For Android, run the sync command, then open `native/android/` in Android Studio with JDK 21 and SDK 35. Install the native APK and open it once. In Settings, tap **Add home-screen widget**, or long-press the Android home screen and choose **Widgets → tracker → tracker Today**. A GitHub Pages installation uses browser storage. Transfer its data with backup export and import when switching to the APK. To run the device tests, use the Gradle wrapper in that directory with `:app:connectedDebugAndroidTest` and an emulator or attached device.
+For Android, run the sync command, then open `native/android/` in Android Studio with JDK 21 and SDK 35. Install the native APK and open it once. In Settings, tap **Add widget**, or long-press the Android home screen and choose **Widgets → tracker → tracker Today**. A GitHub Pages installation uses browser storage. Transfer its data with backup export and import when switching to the APK. To run the device tests, use the Gradle wrapper in that directory with `:app:connectedDebugAndroidTest` and an emulator or attached device.
 
 The [design notes](docs/design.md) explain how the pieces fit. The [original build plan](docs/build-plan.md) includes the future iOS widget. Outstanding work is in [TODO.md](TODO.md).

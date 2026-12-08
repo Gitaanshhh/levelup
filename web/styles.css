@@ -139,12 +139,64 @@ nav a[aria-current] {
   box-shadow: 0 1px 4px var(--shadow);
 }
 .avatar {
-  background: var(--soft);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  padding: 0;
+  min-width: 56px;
+}
+.avatar-ring {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
   border: 1px solid var(--line);
-  width: 44px;
   border-radius: 50%;
+  background: var(--surface);
   font-weight: 700;
 }
+.avatar-ring.earned {
+  border: 2px solid #b98b3d;
+}
+.avatar-level {
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.avatar-progress {
+  width: 32px;
+  height: 4px;
+  accent-color: #b98b3d;
+}
+.level-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+}
+.level-summary progress {
+  accent-color: #b98b3d;
+  flex: 1;
+  min-width: 80px;
+}
+.widget-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+.due-group + .due-group {
+  border-top: 1px solid var(--line);
+}
+.due-group h3 {
+  font-size: 13px;
+  padding: 12px 20px 0;
+  color: var(--mute);
+}
+
 main {
   width: min(900px, calc(100% - 64px));
   margin: auto;
@@ -372,7 +424,9 @@ h3 {
   color: var(--accent);
   font-weight: 600;
 }
-.mast { padding-top: env(safe-area-inset-top); }
+.mast {
+  padding-top: env(safe-area-inset-top);
+}
 
 dialog {
   width: min(460px, calc(100% - 28px));
@@ -530,6 +584,7 @@ summary {
   margin-left: 10px;
 }
 .settings {
+  margin-top: 16px;
   max-width: 620px;
 }
 @media (max-width: 700px) {

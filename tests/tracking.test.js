@@ -90,3 +90,31 @@ test('streaks use eligible local dates, invert lapses and support per-task total
   assert.equal(formatStreak(7), '7 D');
   assert.equal(formatStreak(14), '2 W 0 D');
 });
+
+test('XP grows by consecutive periods, respects the cap and advances levels', async () => {
+  const { completionReward, levelProgress } = await import('../web/progress.js');
+  const rolling = { ...task, createdDate: '2026-12-01' };
+  const history = [entry('2026-12-02', '2026-12-01'), entry('2026-12-09', '2026-12-08')];
+  assert.equal(completionReward(rolling, history, '2026-12-15', 0), 14);
+  assert.equal(completionReward(rolling, history, '2026-12-15', 45), 5);
+  assert.equal(completionReward(rolling, history, '2026-12-22', 0), 10);
+  assert.equal(completionReward({ ...rolling, habitType: 'bad' }, history, '2026-12-15', 0), 0);
+  assert.deepEqual(levelProgress(99), { level: 1, remaining: 99, target: 100 });
+  assert.deepEqual(levelProgress(100), { level: 2, remaining: 0, target: 125 });
+  assert.deepEqual(levelProgress(225), { level: 3, remaining: 0, target: 150 });
+});
+
+test('version 1 backups migrate without rewards and v2 validates the cap', () => {
+  const check = {
+    ...entry('2026-12-10', '2026-12-09'),
+    xpAwarded: 10,
+    rewardId: 'award',
+    rewardDate: '2026-12-10'
+  };
+  const data = { ...emptyState(), tasks: [task], completions: [check] };
+  const legacy = validate({ ...data, schemaVersion: 1 });
+  assert.equal(legacy.schemaVersion, 2);
+  assert.equal(legacy.completions[0].xpAwarded, undefined);
+  assert.deepEqual(validate(data).completions, [check]);
+  assert.throws(() => validate({ ...data, completions: [{ ...check, xpAwarded: 51 }] }));
+});

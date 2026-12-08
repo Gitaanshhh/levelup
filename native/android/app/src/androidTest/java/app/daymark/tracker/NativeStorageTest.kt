@@ -15,6 +15,21 @@ import java.util.concurrent.TimeUnit
 
 @RunWith(AndroidJUnit4::class)
 class NativeStorageTest {
+    @Test fun rewardMatchesWebRule() {
+        val task = JSONObject("""{"id":"task","createdDate":"2026-12-01","frequency":"weekly","periodMode":"rolling"}""")
+        val history = listOf(
+            JSONObject("""{"taskId":"task","date":"2026-12-02","countedPeriodStart":"2026-12-01"}"""),
+            JSONObject("""{"taskId":"task","date":"2026-12-09","countedPeriodStart":"2026-12-08"}""")
+        )
+        val date = LocalDate.parse("2026-12-15")
+        assertEquals(14, completionReward(task, history, date))
+        val otherRewards = listOf(20, 15, 10).map { xp ->
+            JSONObject().put("taskId", "other").put("rewardDate", date.toString()).put("xpAwarded", xp)
+        }
+        assertEquals(5, completionReward(task, history + otherRewards, date))
+        assertEquals(0, completionReward(task.put("habitType", "bad"), history, date))
+    }
+
     @Test fun appAndWidgetShareCompletions() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val name = "Widget test " + UUID.randomUUID()
@@ -38,12 +53,22 @@ class NativeStorageTest {
                     "; document.querySelector('dialog form').requestSubmit()")
                 awaitPage("document.querySelector('main').innerText.includes(" + JSONObject.quote(name) + ")")
                 val due = SharedStore(context).use { dueRows(JSONObject(it.read()),LocalDate.now()).single { row -> row.name == name } }
+                val expectedXp = SharedStore(context).use { store ->
+                    val snapshot = JSONObject(store.read())
+                    val tasks = snapshot.getJSONArray("tasks")
+                    val task = (0 until tasks.length()).map { tasks.getJSONObject(it) }
+                        .single { it.getString("id") == due.id }
+                    val entries = snapshot.getJSONArray("completions")
+                    completionReward(task, (0 until entries.length()).map { entries.getJSONObject(it) }, LocalDate.now())
+                }
                 complete(context,due.token)
                 complete(context,due.token)
                 js("document.dispatchEvent(new Event('resume'))")
                 awaitPage("!document.querySelector('main').innerText.includes(" + JSONObject.quote(name) + ")")
                 val checks = SharedStore(context).use { JSONObject(it.read()).getJSONArray("completions") }
-                assertEquals(1,(0 until checks.length()).count { checks.getJSONObject(it).getString("taskId") == due.id })
+                val saved = (0 until checks.length()).map { checks.getJSONObject(it) }
+                    .single { it.getString("taskId") == due.id }
+                assertEquals(expectedXp, saved.optInt("xpAwarded"))
             } finally {
                 SharedStore(context).use { store ->
                     store.update { raw ->
