@@ -19,10 +19,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - name: Version the offline cache for this release
-        run: sed -i "s/tracker-v3/tracker-$GITHUB_SHA/" web/sw.js
+      - name: Assemble landing page and tracker app
+        run: |
+          mkdir -p _site/tracker
+          cp -R landing/. _site/
+          cp -R web/. _site/tracker/
+          cp scripts/retire-root-worker.js _site/sw.js
+          sed -i "s/tracker-v3/tracker-$GITHUB_SHA/" _site/tracker/sw.js
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: web
+          path: _site
       - id: deploy
         uses: actions/deploy-pages@v4

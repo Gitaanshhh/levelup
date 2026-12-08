@@ -4,9 +4,9 @@ A local-first habit tracker with a daily checklist, editable calendar history an
 
 ## Use and share
 
-Open the published GitHub Pages site, or run the web app locally with `npm start`. Each installation stores its own records. Use **Settings → Advanced options → Export backup** to carry your history to another installation.
+Open the published GitHub Pages landing page and choose **Go to tracker**, or run the web app locally with `npm start`. The tracker PWA is published separately under `/tracker/`; the landing page is not part of its install or offline cache. Each installation stores its own records. Use **Settings → Advanced options → Export backup** to carry your history to another installation.
 
-For GitHub Pages, choose **Settings → Pages → Source → GitHub Actions** in the repository. Run **Publish tracker** once from Actions if Pages was enabled after the initial push. Subsequent pushes to main publish the contents of `web/`. Share the URL shown by the successful deployment. On a phone, open that URL once while online, then use the browser's home-screen installation action.
+For GitHub Pages, choose **Settings → Pages → Source → GitHub Actions** in the repository. Run **Publish tracker** once from Actions if Pages was enabled after the initial push. Subsequent pushes to main publish the landing page at the site root and the app at `/tracker/`. Share the URL shown by the successful deployment. On a phone, open the `/tracker/` URL once while online, then use the browser's home-screen installation action.
 
 In the installed PWA, open **Settings**, choose **Check for update**, and confirm **Restart and update**. Your habits stay in local storage. An installation from before this option existed may need one online launch followed by closing all tracker windows and reopening.
 

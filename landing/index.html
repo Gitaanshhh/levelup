@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f8f7f3" />
+    <meta
+      name="description"
+      content="A calm, private habit tracker that works offline and keeps your history on your device."
+    />
+    <title>tracker · Build habits, your way</title>
+    <link rel="icon" href="./tracker/icon-192.png" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      if (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        navigator.standalone === true
+      ) {
+        window.location.replace('./tracker/');
+      }
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="tracker home">
+        <span class="brand-icon" aria-hidden="true">✓</span>
+        tracker<span class="brand-dot">.</span>
+      </a>
+      <a class="top-link" href="https://github.com/Gitaanshhh/levelup">View on GitHub</a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">A little progress, every day</p>
+          <h1>Make room for the habits that <span>move you forward.</span></h1>
+          <p class="intro">
+            A simple, private habit tracker for your daily checklist, your history, and the routines
+            you want to keep.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="./tracker/">Go to tracker <span aria-hidden="true">→</span></a>
+            <a class="button secondary" href="https://github.com/Gitaanshhh/levelup/releases/latest">
+              Get the Android APK
+            </a>
+          </div>
+          <p class="privacy-note">No account. No cloud sync. Your tracker stays on your device.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="sun"></div>
+          <div class="note-card">
+            <div class="rings"><i></i><i></i><i></i></div>
+            <div class="rule"></div>
+            <div class="task"><span class="check">✓</span><span></span></div>
+            <div class="task"><span class="check">✓</span><span></span></div>
+            <div class="task"><span class="check"></span><span></span></div>
+            <div class="task"><span class="check"></span><span></span></div>
+          </div>
+          <span class="spark spark-one">✦</span>
+          <span class="spark spark-two">✳</span>
+        </div>
+      </section>
+
+      <section class="features" aria-label="Tracker features">
+        <article class="feature">
+          <span class="feature-number">01</span>
+          <h2>Keep it simple</h2>
+          <p>See what is due today, check it off, and get back to your day.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-number">02</span>
+          <h2>Your data stays yours</h2>
+          <p>Records stay in this browser or app. Export a backup when you want to move them.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-number">03</span>
+          <h2>Works offline</h2>
+          <p>Install the web app for offline access, or use the Android app and home-screen widget.</p>
+        </article>
+      </section>
+
+      <section class="download">
+        <div>
+          <p class="eyebrow">For Android</p>
+          <h2>Take your checklist with you.</h2>
+          <p>
+            Download the APK from GitHub Releases. Android may ask you to allow installation from
+            your browser.
+          </p>
+        </div>
+        <a class="button secondary" href="https://github.com/Gitaanshhh/levelup/releases/latest">
+          Browse releases <span aria-hidden="true">↗</span>
+        </a>
+      </section>
+    </main>
+
+    <footer>
+      <span>Small steps count.</span>
+      <a href="https://github.com/Gitaanshhh/levelup">Open-source project</a>
+    </footer>
+  </body>
+</html>
