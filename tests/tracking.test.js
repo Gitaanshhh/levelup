@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  effectiveStart,
+  period,
+  addDays,
+  isDue,
+  range,
+  countIn,
+  validate,
+  emptyState,
+  groups
+} from '../web/tracking.js';
+
+const task = {
+  id: '22064c76-31d3-494a-9292-51b867f16887',
+  name: 'Practice',
+  frequency: 'weekly',
+  periodMode: 'rolling',
+  createdDate: '2026-12-09',
+  trackingStartOverride: null
+};
+const entry = (date, key) => ({
+  taskId: task.id,
+  date,
+  recordedAt: '2026-12-10T12:00:00Z',
+  ...(key ? { countedPeriodStart: key } : {})
+});
+test('automatic start follows historical entries and a pin takes priority', () => {
+  const earlier = [entry('2026-11-30')];
+  assert.equal(effectiveStart(task, earlier), '2026-11-30');
+  assert.equal(effectiveStart(task, []), task.createdDate);
+  const pinned = { ...task, trackingStartOverride: '2026-12-15' };
+  assert.equal(period(pinned, '2026-12-14', effectiveStart(pinned, earlier)), null);
+});
+test('calendar and rolling periods resume on their local boundaries', () => {
+  for (const [frequency, periodMode, key, next] of [
+    ['daily', 'calendar', '2026-12-11', '2026-12-12'],
+    ['weekly', 'calendar', '2026-12-07', '2026-12-14'],
+    ['weekly', 'rolling', '2026-12-09', '2026-12-16'],
+    ['monthly', 'calendar', '2026-12-01', '2027-01-01'],
+    ['monthly', 'rolling', '2026-12-09', '2027-01-08']
+  ]) {
+    const t = { ...task, frequency, periodMode },
+      entries = [entry('2026-12-11', key)];
+    assert.equal(isDue(t, [], t.createdDate), true);
+    assert.equal(isDue(t, entries, addDays(next, -1)), false);
+    assert.equal(isDue(t, entries, next), true);
+  }
+});
+test('calendar ranges count actual dates and ignore excluded checks', () => {
+  const entries = [entry('2026-12-01', '2026-11-30'), entry('2026-12-02')];
+  assert.equal(countIn(entries, range('2026-12-25', 'Month')), 1);
+  assert.equal(countIn(entries, range('2026-11-25', 'Month')), 0);
+  assert.deepEqual(range('2024-02-29', 'Year'), ['2024-01-01', '2025-01-01']);
+});
+test('backups require exactly one valid counted date per active period', () => {
+  const data = {
+    ...emptyState(),
+    tasks: [task],
+    completions: [entry('2026-12-10', '2026-12-09'), entry('2026-12-11')]
+  };
+  assert.equal(validate(data), data);
+  assert.throws(() => validate({ ...data, completions: [entry('2026-12-11')] }));
+  assert.throws(() =>
+    validate({ ...data, completions: [...data.completions, entry('2026-12-12', '2026-12-09')] })
+  );
+  assert.throws(() => validate({ ...data, completions: [entry('2026-02-30')] }));
+  assert.equal(groups({ ...task, frequency: 'daily' }, data.completions).size, 2);
+});

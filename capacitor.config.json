@@ -1,0 +1,8 @@
+{
+  "appId": "app.daymark.tracker",
+  "appName": "tracker",
+  "webDir": "web",
+  "android": {
+    "path": "native/android"
+  }
+}

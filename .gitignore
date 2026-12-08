@@ -1,0 +1,16 @@
+node_modules/
+.local/
+.gradle/
+.kotlin/
+build/
+.idea/
+local.properties
+*.iml
+*.log
+*.jks
+*.keystore
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
