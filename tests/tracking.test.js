@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  streakStats,
+  formatStreak,
   effectiveStart,
   period,
   addDays,
@@ -67,4 +69,24 @@ test('backups require exactly one valid counted date per active period', () => {
   );
   assert.throws(() => validate({ ...data, completions: [entry('2026-02-30')] }));
   assert.equal(groups({ ...task, frequency: 'daily' }, data.completions).size, 2);
+});
+
+test('streaks use eligible local dates, invert lapses and support per-task totals', () => {
+  const daily = { ...task, frequency: 'daily', createdDate: '2026-12-01' };
+  const dates = ['2026-12-02', '2026-12-04', '2026-12-05'];
+  const entries = dates.map((d) => entry(d, d)).concat(entry('2026-12-06'));
+  const end = '2026-12-06';
+  assert.deepEqual(streakStats(daily, entries, end), { days: 2, checked: 3, tracked: 6 });
+  const bad = { ...daily, habitType: 'bad' };
+  assert.equal(streakStats(bad, entries, end).days, 1);
+  assert.equal(streakStats(bad, entries, '2026-12-05').days, 0);
+  assert.equal(streakStats({ ...bad, streakMode: 'total' }, entries, end).days, 3);
+  assert.equal(streakStats({ ...daily, streakMode: 'total' }, entries, end).days, 3);
+  assert.deepEqual(streakStats({ ...bad, trackingStartOverride: '2027-01-01' }, entries, end), {
+    days: 0,
+    checked: 0,
+    tracked: 0
+  });
+  assert.equal(formatStreak(7), '7 D');
+  assert.equal(formatStreak(14), '2 W 0 D');
 });

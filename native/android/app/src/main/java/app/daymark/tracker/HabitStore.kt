@@ -1,5 +1,9 @@
 package app.daymark.tracker
 
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.graphics.Color
+import androidx.core.view.WindowCompat
 import android.content.Intent
 import androidx.core.content.FileProvider
 import com.getcapacitor.JSObject
@@ -11,6 +15,36 @@ import java.io.File
 
 @CapacitorPlugin(name = "HabitStore")
 class HabitStore : Plugin() {
+    @PluginMethod
+    fun pinWidget(call: PluginCall) {
+        activity.runOnUiThread {
+            val manager = AppWidgetManager.getInstance(context)
+            val widget = ComponentName(context, TodayReceiver::class.java)
+            if (manager.isRequestPinAppWidgetSupported && manager.requestPinAppWidget(widget, null, null)) {
+                call.resolve()
+            } else {
+                call.reject("Open your launcher's widget picker and search for tracker.")
+            }
+        }
+    }
+
+    @PluginMethod
+    fun setBarTheme(call: PluginCall) {
+        activity.runOnUiThread {
+            val dark = call.getBoolean("dark", false) == true
+            val color = if (dark) Color.rgb(41, 43, 37) else Color.WHITE
+            val window = activity.window
+            window.decorView.setBackgroundColor(color)
+            window.statusBarColor = color
+            window.navigationBarColor = color
+            WindowCompat.getInsetsController(window, window.decorView).apply {
+                isAppearanceLightStatusBars = !dark
+                isAppearanceLightNavigationBars = !dark
+            }
+            call.resolve()
+        }
+    }
+
     @PluginMethod
     fun read(call: PluginCall) {
         try {

@@ -1,4 +1,4 @@
-﻿# Design and repository guide
+# Design and repository guide
 
 tracker answers one question on its main screen: which tasks are due today? Checking a task records the actual local date and removes it until its next period. Calendar exposes the underlying history. Stats counts saved checks within the selected calendar range, so moving a check across a month boundary also moves its monthly total.
 
@@ -11,9 +11,9 @@ GitHub Pages serves static files over HTTPS. After the first load, the service w
 | `web/index.html`, `styles.css`, `ui.js` | Provide the page shell, responsive themes, accessible controls and dialogs. |
 | `web/app.js` | Renders the four tabs. Task edits and history changes go through `reconcile`, which previews competing checks before `commit` saves the result. Refreshes on resume and midnight keep Today current. |
 | `web/tracking.js` | `effectiveStart` applies a pinned date or chooses the earliest creation/completion date. `period` maps a local date to a day, calendar week/month or anchored 7/30-day window. `isDue`, `countIn` and `validate` use those rules for the checklist, stats and backup restore. |
-| `web/storage.js` | `read` loads the current snapshot. `saveTask` checks the pre-edit state and atomically writes the task and history. `restore` replaces the full snapshot after validation and confirmation. A unique index enforces one counted entry per period. |
-| `web/sw.js`, `manifest.webmanifest`, PNG assets | Supply the offline cache, installation metadata, icons and checklist illustration. The Pages workflow versions the cache per commit. |
-| `scripts/`, `tests/` | Serve the app locally, generate the portable HTML, and check recurrence and transaction behavior. Edit the web modules and regenerate the portable file. |
+| `web/storage.js` | `readView` loads the data needed by each screen. Today uses the current-period index and the earliest saved entry. Calendar uses its date index. Stats and backup export use full history. `saveTask` checks the pre-edit state and atomically writes the task and history. `restore` replaces the full snapshot after validation and confirmation. A unique index enforces one counted entry per period. |
+| `web/sw.js`, `updates.js`, `manifest.webmanifest`, PNG assets | Supply the offline cache, installation metadata, icons and checklist illustration. The Pages workflow versions the cache per commit. |
+| `scripts/`, `tests/` | Serve the app locally and check recurrence and transaction behavior. The browser and Android wrapper share the modules under `web/`. |
 
 Dates are stored as YYYY-MM-DD. Calendar-day calculations avoid daylight-saving shifts. A completion's optional counted period key separates visible history from active counts. This preserves a check that falls before a new tracking start or shares a newly configured period with another check. The preview and save stages are separate so another tab's edit can be detected before an overwrite.
 

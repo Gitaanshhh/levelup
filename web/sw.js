@@ -1,5 +1,5 @@
 const prefix = 'daymark:' + self.registration.scope + ':';
-const cacheName = prefix + 'tracker-v1';
+const cacheName = prefix + 'tracker-v3';
 const shell = [
   './',
   './index.html',
@@ -8,13 +8,27 @@ const shell = [
   './ui.js',
   './tracking.js',
   './storage.js',
+  './updates.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
   './notebook.png'
 ];
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(shell)));
+  event.waitUntil(
+    caches
+      .open(cacheName)
+      .then((cache) =>
+        cache.addAll(
+          shell.map(
+            (path) => new Request(new URL(path, self.registration.scope), { cache: 'reload' })
+          )
+        )
+      )
+  );
+});
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'activate-update') event.waitUntil(self.skipWaiting());
 });
 self.addEventListener('activate', (event) => {
   event.waitUntil(

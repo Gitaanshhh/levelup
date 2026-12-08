@@ -36,7 +36,7 @@ export function options(values, value) {
 export const panel = (title, body, aside = '') =>
   `<section class="panel"><div class="panel-head"><h2 class="section-title">${icon('list')}${esc(title)}</h2>${aside}</div>${body}</section>`;
 export const heading = (label, title, actions = '') =>
-  `<div class="eyebrow">${esc(label)}</div><div class="heading"><h1>${esc(title)}</h1><div class="toolbar">${actions}</div></div>`;
+  `${label ? `<div class="eyebrow">${esc(label)}</div>` : ''}<div class="heading"><h1>${esc(title)}</h1><div class="toolbar">${actions}</div></div>`;
 export function form(title, body, submit = 'Save', setup) {
   const dialog = document.querySelector('#modal');
   const container = document.querySelector('#modal-body');

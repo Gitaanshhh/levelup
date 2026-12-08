@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - name: Version the offline cache for this release
-        run: sed -i "s/tracker-v1/tracker-$GITHUB_SHA/" web/sw.js
+        run: sed -i "s/tracker-v3/tracker-$GITHUB_SHA/" web/sw.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web

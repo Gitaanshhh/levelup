@@ -145,8 +145,7 @@ nav a[aria-current] {
   border-radius: 50%;
   font-weight: 700;
 }
-main,
-footer {
+main {
   width: min(900px, calc(100% - 64px));
   margin: auto;
 }
@@ -362,20 +361,19 @@ h3 {
 .row .text-btn {
   color: var(--accent);
 }
-footer {
-  display: flex;
+.row.streak-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.back-link {
+  display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 20px 2px;
-  color: var(--mute);
-  font-size: 12px;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 600;
 }
-.status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #718266;
-}
+.mast { padding-top: env(safe-area-inset-top); }
+
 dialog {
   width: min(460px, calc(100% - 28px));
   max-height: 88dvh;
@@ -542,8 +540,7 @@ summary {
   .brand {
     font-size: 27px;
   }
-  main,
-  footer {
+  main {
     width: calc(100% - 32px);
   }
   main {

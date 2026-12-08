@@ -71,6 +71,36 @@ export function range(date, unit, offset = 0) {
 export function countIn(entries, [first, end]) {
   return entries.filter((e) => e.countedPeriodStart && e.date >= first && e.date < end).length;
 }
+export function streakStats(task, entries, today) {
+  const start = effectiveStart(task, entries);
+  const archived = task.archivedAt && localDate(new Date(task.archivedAt));
+  const end = archived && archived < today ? archived : today;
+  const distance = (a, b) => (instant(b) - instant(a)) / dayMs;
+  const tracked = Math.max(0, distance(start, end) + 1);
+  const dates = new Set(
+    entries
+      .filter((e) => e.countedPeriodStart && e.date >= start && e.date <= end)
+      .map((e) => e.date)
+  );
+  let days = 0;
+  if (task.streakMode === 'total') {
+    days = task.habitType === 'bad' ? tracked - dates.size : dates.size;
+  } else if (task.habitType === 'bad') {
+    const last = [...dates].reduce((latest, date) => (date > latest ? date : latest), '');
+    days = last ? distance(last, end) : tracked;
+  } else {
+    // Today's unfinished day leaves yesterday's streak open until midnight.
+    let cursor = dates.has(end) ? end : addDays(end, -1);
+    while (dates.has(cursor)) {
+      days++;
+      cursor = addDays(cursor, -1);
+    }
+  }
+  return { days, checked: dates.size, tracked };
+}
+export const formatStreak = (days) =>
+  days > 7 ? `${Math.floor(days / 7)} W ${days % 7} D` : `${days} D`;
+
 export const defaults = { username: '', displayName: '', avatarInitials: '', theme: 'system' };
 export const emptyState = () => ({
   schemaVersion: 1,
@@ -100,6 +130,8 @@ export function validate(data) {
       byTask.has(t.id) ||
       typeof t.name !== 'string' ||
       !t.name.trim() ||
+      (t.streakMode !== undefined && !['consecutive', 'total'].includes(t.streakMode)) ||
+      (t.habitType !== undefined && !['good', 'bad'].includes(t.habitType)) ||
       !validDate(t.createdDate) ||
       (t.trackingStartOverride != null && !validDate(t.trackingStartOverride)) ||
       (t.archivedAt != null && !timestamp(t.archivedAt)) ||

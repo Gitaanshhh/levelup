@@ -9,9 +9,12 @@ import {
   groups,
   range,
   countIn,
+  streakStats,
+  formatStreak,
   validate
 } from './tracking.js';
-import { read, slice, saveTask, saveSettings, restore } from './storage.js';
+import { read, readTask, readView, saveTask, saveSettings, restore } from './storage.js';
+import { installedPwa, checkForUpdate, registerWorker } from './updates.js';
 import { esc, icon, btn, ibtn, field, options, heading, panel, form } from './ui.js';
 
 const $ = (s) => document.querySelector(s);
@@ -29,7 +32,15 @@ let menu = false,
   revision = 0;
 const channel = 'BroadcastChannel' in window ? new BroadcastChannel('daymark') : null;
 const theme = matchMedia('(prefers-color-scheme: dark)');
-const entriesFor = (id) => slice(state, id).entries;
+let taskIndex = new Map(),
+  entryIndex = new Map(),
+  loadedKey,
+  pendingRead;
+const entriesFor = (id) => entryIndex.get(id) ?? [];
+const loadedTask = (id) => ({ task: taskIndex.get(id), entries: entriesFor(id) });
+const viewKey = () =>
+  [currentPage(), localDate(), currentPage() === 'calendar' ? day.slice(0, 7) : ''].join('/');
+
 const currentPage = () => location.hash.slice(1).toLowerCase() || 'today';
 const dataId = (id) => `data-id="${esc(id)}"`;
 const textInput = (name, value, extra = '') =>
@@ -67,6 +78,9 @@ async function run(action) {
     toast(error.message || 'Could not save. Please retry.');
   }
 }
+function emptyChecklist() {
+  return `<div class="empty"><img src="./notebook.png" alt=""><h2>All caught up</h2><p>${state.tasks.length ? 'Your checklist is clear for today.' : 'Add your first task to start tracking.'}</p></div>`;
+}
 function renderToday() {
   const due = byName(state.tasks.filter((t) => isDue(t, entriesFor(t.id), today)));
   const tools =
@@ -74,29 +88,32 @@ function renderToday() {
     `<div class="menu-wrap">${btn('menu', icon('more'), 'icon-btn', `aria-label="More options" aria-expanded="${menu}"`)}${menu ? `<div class="menu">${btn('completed', 'Completed tasks', '')}${btn('manage', 'Manage tasks', '')}</div>` : ''}</div>`;
   const list = due
     .map((t) =>
-      row(`<label><input type="checkbox" data-act="check" ${dataId(t.id)}>${esc(t.name)}</label>`)
+      row(
+        `<label><input type="checkbox" data-act="check" ${dataId(t.id)}>${esc(t.name)}${t.habitType === 'bad' ? ' <small class="sub">Log occurrence</small>' : ''}</label>`
+      )
     )
     .join('');
-  const empty = `<div class="empty"><img src="./notebook.png" alt=""><h2>All caught up</h2><p>${state.tasks.length ? 'Your checklist is clear for today.' : 'Add your first task to start tracking.'}</p></div>`;
+
   return (
     heading(dateLabel(today), 'Today', tools) +
-    panel('Your checklist', list || empty, `<span class="counter">${due.length} due</span>`)
+    panel(
+      'Your checklist',
+      list || emptyChecklist(),
+      `<span class="counter">${due.length} due</span>`
+    )
   );
 }
 function renderTasks(completed) {
-  const tasks = byName(state.tasks).filter(
-    (t) =>
-      !completed ||
-      (!t.archivedAt &&
-        entriesFor(t.id).some(
-          (e) =>
-            e.countedPeriodStart &&
-            e.countedPeriodStart === period(t, today, effectiveStart(t, entriesFor(t.id)))
-        ))
-  );
+  const tasks = byName(state.tasks).filter((t) => {
+    if (!completed) return true;
+    const entries = entriesFor(t.id);
+    const key = period(t, today, effectiveStart(t, entries));
+    return !t.archivedAt && key && entries.some((e) => e.countedPeriodStart === key);
+  });
   return (
+    '<a class="back-link" href="#today">&larr; Back to Today</a>' +
     heading(
-      'Task library',
+      '',
       completed ? 'Completed tasks' : 'Manage tasks',
       completed ? '' : btn('add', icon('plus') + 'Add task', 'primary')
     ) +
@@ -106,7 +123,7 @@ function renderTasks(completed) {
         .map((t) => {
           const action = completed ? 'uncheck' : 'edit';
           return row(
-            `<div><strong>${esc(t.name)}</strong><div class="sub">${esc(t.frequency)}${t.archivedAt ? ' · Archived' : ''}</div></div>${btn(action, completed ? 'Undo check' : 'Edit', 'secondary', dataId(t.id))}`
+            `<div><strong>${esc(t.name)}</strong><div class="sub">${esc(t.frequency)} &middot; ${t.habitType === 'bad' ? 'Bad habit' : 'Good habit'}${t.archivedAt ? ' · Archived' : ''}</div></div>${btn(action, completed ? 'Undo check' : 'Edit', 'secondary', dataId(t.id))}`
           );
         })
         .join('') ||
@@ -134,7 +151,7 @@ function renderCalendar() {
   const history = state.completions
     .filter((e) => e.date === day)
     .map((e) => {
-      const { task, entries } = slice(state, e.taskId);
+      const { task, entries } = loadedTask(e.taskId);
       const label = e.countedPeriodStart
         ? 'Completed'
         : day < effectiveStart(task, entries)
@@ -147,7 +164,19 @@ function renderCalendar() {
     .join('');
   return (
     heading('Completion history', 'Calendar', btn('calendar-today', 'Today')) +
-    `<div class="stack"><section class="panel body-pad">${pager(formatDate(day, { month: 'long', year: 'numeric' }), 'prev-month', 'next-month')}<div class="grid">${cells}</div></section>${panel(formatDate(day), history || note('No checks recorded.'), btn('backfill', 'Add check', 'secondary', day > today ? 'disabled' : ''))}</div>`
+    `<div class="stack"><section class="panel body-pad">${pager(formatDate(day, { month: 'long', year: 'numeric' }), 'prev-month', 'next-month')}<div class="grid">${cells}</div></section>${panel(formatDate(day), history || note('No checks recorded.'), btn('backfill', 'Add entry', 'secondary', day > today ? 'disabled' : ''))}</div>`
+  );
+}
+function renderStreaks(tasks) {
+  const rows = tasks
+    .map((task) => {
+      const { days, checked, tracked } = streakStats(task, entriesFor(task.id), today);
+      return `<div class="row streak-row"><span><strong>${esc(task.name)}</strong> &ndash; ${formatStreak(days)} &#128293;${task.streakMode === 'total' ? ' <small class="sub">(total)</small>' : ''}</span><span aria-label="${checked} checks in ${tracked} tracked days">${checked}/${tracked}</span></div>`;
+    })
+    .join('');
+  return panel(
+    'Current streaks',
+    rows + note('Right column: counted checks / tracked calendar days.')
   );
 }
 function renderStats() {
@@ -161,7 +190,7 @@ function renderStats() {
         note('Add a task to see its completion counts.') + row(btn('add', 'Add task', 'primary'))
       )
     );
-  const { task, entries } = slice(state, statsTask),
+  const { task, entries } = loadedTask(statsTask),
     dates = range(anchor, unit),
     start = effectiveStart(task, entries);
   const label =
@@ -173,14 +202,14 @@ function renderStats() {
         );
   return (
     heading('Completion history', 'Stats') +
-    `<section class="panel body-pad stack">${field(
+    `<div class="stack"><section class="panel body-pad stack">${field(
       'Task',
       picker(
         'stats-task',
         tasks.map((t) => [t.id, t.name + (t.archivedAt ? ' · Archived' : '')]),
         task.id
       )
-    )}<div class="segments">${['Week', 'Month', 'Year'].map((u) => btn('unit', u, '', `data-unit="${u}" aria-pressed="${unit === u}"`)).join('')}</div>${pager(label, 'prev-range', 'next-range')}<div>${dates[1] <= start ? '<h2>Before tracking began</h2>' : `<div class="number">${countIn(entries, dates)}</div><p>Counted completions</p>`}</div><p class="hint">Tracking from ${formatDate(start)}</p></section>`
+    )}<div class="segments">${['Week', 'Month', 'Year'].map((u) => btn('unit', u, '', `data-unit="${u}" aria-pressed="${unit === u}"`)).join('')}</div>${pager(label, 'prev-range', 'next-range')}<div>${dates[1] <= start ? '<h2>Before tracking began</h2>' : `<div class="number">${countIn(entries, dates)}</div><p>Counted completions</p>`}</div><p class="hint">Tracking from ${formatDate(start)}</p></section>${renderStreaks(tasks)}</div>`
   );
 }
 function renderSettings() {
@@ -198,15 +227,22 @@ function renderSettings() {
         ],
         s.theme
       )
-    )}<button class="primary">Save settings</button></form><details><summary>Advanced options</summary><h3>Backup</h3><p class="hint">Export your tasks, history and profile to move them to another device.</p><div class="toolbar">${btn('export', 'Export backup')}${btn('import', 'Import backup')}</div><input type="file" id="file" accept=".json,application/json" hidden></details></div>`
+    )}<button class="primary">Save settings</button></form>${installedPwa() ? btn('update-pwa', 'Check for update') : ''}${window.Capacitor?.getPlatform() === 'android' ? btn('pin-widget', 'Add home-screen widget') : ''}<details><summary>Advanced options</summary><h3>Backup</h3><p class="hint">Export your tasks, history and profile to move them to another device.</p><div class="toolbar">${btn('export', 'Export backup')}${btn('import', 'Import backup')}</div><input type="file" id="file" accept=".json,application/json" hidden></details></div>`
   );
 }
 function render() {
-  if (!state) return;
+  if (!state || loadedKey !== viewKey()) return;
   const page = currentPage(),
     s = state.settings;
-  document.documentElement.dataset.theme =
-    s.theme === 'system' ? (theme.matches ? 'dark' : 'light') : s.theme;
+  const mode = s.theme === 'system' ? (theme.matches ? 'dark' : 'light') : s.theme;
+  if (document.documentElement.dataset.theme !== mode) {
+    document.documentElement.dataset.theme = mode;
+    const color = mode === 'dark' ? '#292b25' : '#ffffff';
+    $('meta[name="theme-color"]').content = color;
+    if (window.Capacitor?.getPlatform() === 'android') {
+      window.Capacitor.Plugins.HabitStore.setBarTheme({ dark: mode === 'dark' }).catch(() => {});
+    }
+  }
   $('#avatar').innerHTML = esc(s.avatarInitials) || icon('user');
   $('#tabs').innerHTML = tabs
     .map((label) => {
@@ -224,21 +260,65 @@ function render() {
   };
   $('#view').innerHTML = (Object.hasOwn(screens, page) ? screens[page] : renderToday)();
 }
-async function refresh() {
+function refresh(force = false) {
+  const key = viewKey();
+  if (!force && pendingRead?.key === key) return pendingRead.promise;
   const generation = ++revision;
-  const next = await read();
-  if (generation !== revision) return;
-  state = next;
-  today = localDate();
-  render();
+  const date = localDate();
+  const promise = readView(currentPage(), date, day)
+    .then((next) => {
+      if (generation !== revision || viewKey() !== key) return;
+      state = next;
+      today = date;
+      taskIndex = new Map(next.tasks.map((t) => [t.id, t]));
+      entryIndex = new Map();
+      for (const entry of next.completions) {
+        if (!entryIndex.has(entry.taskId)) entryIndex.set(entry.taskId, []);
+        entryIndex.get(entry.taskId).push(entry);
+      }
+      loadedKey = key;
+      render();
+    })
+    .finally(() => {
+      if (generation === revision) pendingRead = null;
+    });
+  pendingRead = { key, promise };
+  return promise;
 }
 async function saved() {
-  await refresh();
   channel?.postMessage('update');
+  await refresh(true);
 }
+
+function patchToday(id, after) {
+  const list = $('#view .panel');
+  const input = list?.querySelector(`input[data-id="${CSS.escape(id)}"]`);
+  if (!input || (after.task && isDue(after.task, after.entries, today))) return false;
+  input.closest('.row').remove();
+  const count = list.querySelectorAll('input[data-act="check"]').length;
+  list.querySelector('.counter').textContent = count + ' due';
+  if (!count) list.insertAdjacentHTML('beforeend', emptyChecklist());
+  return true;
+}
+
 async function commit(id, before, after, requestedDate) {
   const applied = await saveTask(id, before, after, requestedDate);
-  await saved();
+  if (applied) channel?.postMessage('update');
+  if (!applied || pendingRead || loadedKey !== viewKey()) {
+    await refresh(true);
+    return applied;
+  }
+  if (after.task) taskIndex.set(id, after.task);
+  else taskIndex.delete(id);
+  state.tasks = [...taskIndex.values()];
+  entryIndex.set(id, after.entries);
+  if (currentPage() === 'calendar') {
+    const month = day.slice(0, 7);
+    state.completions = state.completions
+      .filter((e) => e.taskId !== id)
+      .concat(after.entries.filter((e) => e.date.startsWith(month)));
+  }
+  if (currentPage() !== 'today' || !patchToday(id, after)) render();
   return applied;
 }
 async function reconcile(before, task, entries, requested) {
@@ -290,7 +370,7 @@ async function reconcile(before, task, entries, requested) {
   };
 }
 async function edit(id) {
-  const before = slice(state, id),
+  const before = await readTask(id),
     existing = before.task;
   const task = existing ?? {
     id: crypto.randomUUID(),
@@ -321,6 +401,17 @@ async function edit(id) {
           task.frequency
         )
       ) +
+      field(
+        'Habit type',
+        picker(
+          'habitType',
+          [
+            ['good', 'Good habit: check when practiced'],
+            ['bad', 'Bad habit: check when it happens']
+          ],
+          task.habitType ?? 'good'
+        )
+      ) +
       `<details><summary>Advanced options</summary>${field('Track from', textInput('start', effectiveStart(task, before.entries), 'type="date" required'))}${btn('auto', 'Use automatic date', 'text-btn')}<div id="mode">${field(
         'Schedule',
         picker(
@@ -331,7 +422,17 @@ async function edit(id) {
           ],
           task.periodMode
         )
-      )}</div></details>${existing ? `<div class="toolbar">${btn('archive', task.archivedAt ? 'Unarchive' : 'Archive')}${btn('delete', 'Delete permanently', 'text-btn danger')}</div>` : ''}`,
+      )}</div>${field(
+        'Streak calculation',
+        picker(
+          'streakMode',
+          [
+            ['consecutive', 'Consecutive days'],
+            ['total', 'All qualifying days since tracking began']
+          ],
+          task.streakMode ?? 'consecutive'
+        )
+      )}</details>${existing ? `<div class="toolbar">${btn('archive', task.archivedAt ? 'Unarchive' : 'Archive')}${btn('delete', 'Delete permanently', 'text-btn danger')}</div>` : ''}`,
     'Save task',
     (el) => {
       const f = el.elements;
@@ -371,6 +472,8 @@ async function edit(id) {
     const updated = {
       ...task,
       name: result.get('name').trim(),
+      habitType: result.get('habitType'),
+      streakMode: result.get('streakMode'),
       frequency: result.get('frequency') ?? task.frequency,
       periodMode: result.get('frequency') === 'daily' ? 'calendar' : result.get('mode'),
       trackingStartOverride: pinned ? result.get('start') : null
@@ -383,7 +486,7 @@ async function edit(id) {
   }
 }
 async function changeCheck(id, date, from = null, remove = false, allowUndo = false) {
-  const before = slice(state, id),
+  const before = await readTask(id),
     { task } = before;
   if (!task) throw Error('Task has changed. Please retry.');
   if (
@@ -394,6 +497,10 @@ async function changeCheck(id, date, from = null, remove = false, allowUndo = fa
   )
     throw Error('Choose a past or current date on or after the pinned start.');
   let entries = before.entries.filter((e) => e.date !== from);
+  if (allowUndo && !isDue(task, before.entries, date)) {
+    await refresh(true);
+    return;
+  }
   if (!remove) {
     if (from === date || (!from && entries.some((e) => e.date === date && e.countedPeriodStart)))
       return;
@@ -466,7 +573,7 @@ async function action(el) {
       await changeCheck(id, localDate(), null, false, true);
       break;
     case 'uncheck': {
-      const { task, entries } = slice(state, id),
+      const { task, entries } = loadedTask(id),
         key = period(task, today, effectiveStart(task, entries));
       const e = entries.find((e) => e.countedPeriodStart === key);
       if (e) await changeCheck(id, e.date, e.date, true);
@@ -474,7 +581,8 @@ async function action(el) {
     }
     case 'calendar-today':
       day = today;
-      render();
+      if (loadedKey === viewKey()) render();
+      else await refresh();
       break;
     case 'day':
       day = el.dataset.date;
@@ -483,7 +591,7 @@ async function action(el) {
     case 'prev-month':
     case 'next-month':
       day = range(day, 'Month', act === 'prev-month' ? -1 : 1)[0];
-      render();
+      await refresh();
       break;
     case 'unit':
       unit = el.dataset.unit;
@@ -517,7 +625,7 @@ async function action(el) {
         break;
       }
       const result = await form(
-        'Add check',
+        'Add entry',
         note(formatDate(date)) +
           field(
             'Task',
@@ -526,11 +634,32 @@ async function action(el) {
               tasks.map((t) => [t.id, t.name])
             )
           ),
-        'Save check'
+        'Save entry'
       );
       if (result) await changeCheck(result.get('task'), date);
       break;
     }
+    case 'update-pwa':
+      el.disabled = true;
+      el.textContent = 'Checking for update?';
+      try {
+        toast(
+          await checkForUpdate(() =>
+            form(
+              'Update tracker?',
+              '<p>The update is ready. Restart tracker to use it. Save any open profile edits first.</p>',
+              'Restart and update'
+            )
+          )
+        );
+      } finally {
+        el.disabled = false;
+        el.textContent = 'Check for update';
+      }
+      break;
+    case 'pin-widget':
+      await window.Capacitor.Plugins.HabitStore.pinWidget();
+      break;
     case 'export': {
       const json = JSON.stringify(await read(), null, 2);
       if (window.Capacitor?.isNativePlatform()) {
@@ -611,7 +740,7 @@ $('#view').onsubmit = (event) => {
 $('#avatar').onclick = () => (location.hash = 'settings');
 window.addEventListener('hashchange', () => {
   menu = false;
-  render();
+  run(refresh);
   window.scrollTo(0, 0);
 });
 theme.addEventListener('change', render);
@@ -626,22 +755,13 @@ function resume() {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) resume();
 });
-window.addEventListener('pageshow', resume);
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) resume();
+});
 document.addEventListener('resume', resume);
 window.addEventListener('focus', () => {
   if (!state || localDate() !== today || window.Capacitor?.isNativePlatform()) resume();
 });
-if (channel) channel.onmessage = () => run(refresh);
-if (
-  document.documentElement.hasAttribute('data-standalone') ||
-  window.Capacitor?.isNativePlatform()
-) {
-  $('#status').textContent = 'Saved on this device';
-} else if ('serviceWorker' in navigator) {
-  navigator.serviceWorker
-    .register('./sw.js')
-    .then(() => navigator.serviceWorker.ready)
-    .then(() => ($('#status').textContent = 'Saved on this device · Offline ready'))
-    .catch(() => ($('#status').textContent = 'Saved on this device · Offline setup unavailable'));
-}
+if (channel) channel.onmessage = () => run(() => refresh(true));
+registerWorker().catch(() => toast('Offline setup failed. Reopen while online to retry.'));
 resume();
